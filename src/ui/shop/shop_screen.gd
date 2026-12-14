@@ -33,6 +33,10 @@ func _on_materials_changed(_n: int) -> void:
 		_refresh_top()
 
 
+var _scroll: ScrollContainer
+var _last_scroll_h: float = 0.0
+
+
 func _build() -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0.105, 0.078, 0.149, 0.96)
@@ -67,8 +71,13 @@ func _build() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(scroll)
+	_scroll = scroll
+	scroll.resized.connect(func() -> void:
+		if visible and absf(scroll.size.y - _last_scroll_h) > 4.0:
+			_refresh_cards())
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL   # kartlar dikeyde ortalanır
 	scroll.add_child(center)
 	_cards = GridContainer.new()
 	_cards.columns = 2
@@ -209,6 +218,14 @@ func _card_width() -> float:
 	return clampf((avail - 14.0) / 2.0, 220.0, 420.0)
 
 
+## Kartlar boş alanı doldursun: kaydırma alanının yüksekliği satır sayısına bölünür
+func _card_height() -> float:
+	var rows := maxi(1, ceili(_offers.size() / 2.0))
+	var h := _scroll.size.y if _scroll and _scroll.size.y > 10.0 else get_viewport_rect().size.y * 0.55
+	_last_scroll_h = h
+	return clampf((h - 14.0 * (rows - 1)) / rows - 2.0, CARD_SIZE.y, 560.0)
+
+
 func _make_card(offer: Dictionary) -> Control:
 	var is_weapon: bool = offer["type"] == "weapon"
 	var border: Color
@@ -244,7 +261,7 @@ func _make_card(offer: Dictionary) -> Control:
 		icon = UiKit.icon_box(UiKit.item_icon(item, 1.0), Vector2(0, 76))
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(_card_width(), CARD_SIZE.y)
+	panel.custom_minimum_size = Vector2(_card_width(), _card_height())
 	panel.add_theme_stylebox_override("panel", UiKit.card_style(border, 0.0))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)

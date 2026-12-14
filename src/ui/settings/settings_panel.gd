@@ -98,6 +98,11 @@ func _build() -> void:
 		var pb := UiKit.button(tr("SETTINGS_PRIVACY_OPEN"), 24, Vector2(220, 52), Color("3f6a8a"))
 		pb.pressed.connect(func() -> void: Ads._native.show_privacy_options())
 		pr.add_child(pb)
+	# Reklam durumu (tanı): telefonda neden reklam çıkmadığını görmek için
+	var diag := UiKit.label(Ads.status_text(), 14, Color(1, 1, 1, 0.45))
+	diag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	diag.custom_minimum_size.x = 520
+	_rows.add_child(diag)
 
 
 func _row(title: String) -> HBoxContainer:

@@ -273,7 +273,13 @@ func _process(delta: float) -> void:
 		_syn_t = 1.0
 		_refresh_synergies()
 	# Boss çubuğu üstte genişçe durur; sinerji listesi onun altına kayar
-	_syn_label.position.y = 168.0 if _boss_bars.is_empty() else _boss_box.position.y + _boss_box.size.y + 10.0
+	# (güvenli alan çentik payıyla aşağı itilse de malzeme satırının üstüne binmez)
+	var tl := get_node("SafeArea/Root/TopLeft") as Control
+	var tr := tl.get_global_rect()
+	var y := tr.end.y + 8.0 - global_position.y
+	if not _boss_bars.is_empty():
+		y = maxf(y, _boss_box.get_global_rect().end.y + 10.0 - global_position.y)
+	_syn_label.position = Vector2(tr.position.x - global_position.x + 2.0, y)
 	for i in range(_boss_bars.size() - 1, -1, -1):
 		var b: Dictionary = _boss_bars[i]
 		var e: Enemy = b["enemy"]
