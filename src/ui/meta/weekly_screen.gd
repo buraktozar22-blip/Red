@@ -10,6 +10,7 @@ func _ready() -> void:
 	build(tr("WEEKLY_TITLE"))
 	var d := Weekly.setup()
 	var head := UiKit.label(tr("WEEKLY_HEAD").format({"range": Weekly.date_range(), "left": _left_text(Weekly.seconds_left())}), 24, Color("e8e0f0"))
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(head)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -19,20 +20,21 @@ func _ready() -> void:
 	var danger := RunState.get_config().get_danger(int(d["danger"]))
 	row.add_child(_tile(tr("DAILY_MAP"), tr(m.name_key), "", m.accent))
 	row.add_child(_tile(tr("DAILY_DANGER"), tr(danger.name_key), "", danger.color))
-	var row2 := HBoxContainer.new()
-	row2.add_theme_constant_override("separation", 14)
-	row2.alignment = BoxContainer.ALIGNMENT_CENTER
+	var row2 := VBoxContainer.new()   # dikey ekran: kurallar alt alta, tam genişlik
+	row2.add_theme_constant_override("separation", 10)
 	content.add_child(row2)
 	for mut: StringName in d["mutators"]:
 		var t := _tile(tr("WEEKLY_RULE"), Weekly.mutator_name(mut), Weekly.mutator_desc(mut), Color("e0503a"))
-		t.custom_minimum_size = Vector2(390, 150)
+		t.custom_minimum_size = Vector2(0, 110)
 		row2.add_child(t)
 	var best: Dictionary = Weekly.bests().get(d["week"], {})
 	var best_text := tr("WEEKLY_NO_BEST") if best.is_empty() else tr("WEEKLY_BEST").format({
 		"score": UiKit.thousands(int(best["score"])), "wave": int(best["wave"]),
 		"char": tr(CharacterDB.get_character(String(best["char"])).name_key) if String(best.get("char", "")) in CharacterDB.IDS else "?"})
-	content.add_child(UiKit.label(best_text, 24, UiKit.GOLD))
-	var start := UiKit.button(tr("WEEKLY_START"), 30, Vector2(380, 80), Color("2f8f4e"))
+	var bl := UiKit.label(best_text, 24, UiKit.GOLD)
+	bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(bl)
+	var start := UiKit.button(tr("WEEKLY_START"), 32, Vector2(520, 88), Color("2f8f4e"))
 	start.pressed.connect(_start)
 	var center := CenterContainer.new()
 	center.add_child(start)
@@ -64,9 +66,11 @@ func _load_board(week: String) -> void:
 				break
 			var cid := String(e.get("char", ""))
 			var cname := tr(CharacterDB.get_character(cid).name_key) if cid in CharacterDB.IDS else cid
-			var line := "#%d   %s   ·   %s   ·   %s %d   ·   %s" % [i, String(e.get("name", "?")), cname, tr("DAILY_WAVE"), int(e.get("wave", 0)), UiKit.thousands(int(e.get("score", 0)))]
+			var line := "#%d  %s · %s · %s %d · %s" % [i, String(e.get("name", "?")), cname, tr("DAILY_WAVE"), int(e.get("wave", 0)), UiKit.thousands(int(e.get("score", 0)))]
 			var col := Color("ffd84a") if String(e.get("name", "")) == me else (Color("ffe08a") if i <= 3 else Color("e8e0f0"))
-			_board.add_child(UiKit.label(line, 21, col)), week)
+			var ll := UiKit.label(line, 20, col)
+			ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_board.add_child(ll), week)
 
 
 static func _left_text(sec: int) -> String:
@@ -79,7 +83,7 @@ static func _left_text(sec: int) -> String:
 
 func _tile(head: String, name_text: String, desc: String, col: Color) -> Control:
 	var p := card(col)
-	p.custom_minimum_size = Vector2(390, 100)
+	p.custom_minimum_size = Vector2(322, 100)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	p.add_child(box)

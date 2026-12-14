@@ -5,10 +5,10 @@ extends Control
 
 signal finished
 
-const CARD_SIZE := Vector2(300, 318)
+const CARD_SIZE := Vector2(320, 318)
 
 var _offers: Array = []
-var _cards: HBoxContainer
+var _cards: GridContainer
 var _title: Label
 var _sub: Label
 var _skip: Button
@@ -39,30 +39,34 @@ func _ready() -> void:
 	center.add_child(root)
 	_root = root
 	root.minimum_size_changed.connect(_fit.call_deferred)
-	var head := HBoxContainer.new()
-	head.alignment = BoxContainer.ALIGNMENT_CENTER
-	head.add_theme_constant_override("separation", 18)
-	root.add_child(head)
-	_title = UiKit.label("", 40, BossChest.GOLD)
+	# Dikey ekran: başlık, alt başlık, kartlar 2 sütun, silahlar, en altta tuşlar
+	_title = UiKit.label("", 44, BossChest.GOLD)
 	_title.add_theme_constant_override("outline_size", 10)
-	head.add_child(_title)
+	root.add_child(_title)
 	_sub = UiKit.label("", 22, Color("f0e0c0"))
-	head.add_child(_sub)
-	_cards = HBoxContainer.new()
-	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
-	_cards.add_theme_constant_override("separation", 18)
-	root.add_child(_cards)
+	root.add_child(_sub)
+	var cards_center := CenterContainer.new()
+	root.add_child(cards_center)
+	_cards = GridContainer.new()
+	_cards.columns = 2
+	_cards.add_theme_constant_override("h_separation", 14)
+	_cards.add_theme_constant_override("v_separation", 14)
+	cards_center.add_child(_cards)
 	# Sahip olunan silahlar: özellikleri gör, sat / birleştir; slot doluysa seçili silahın yerine al
 	_slots = WeaponSlots.new(true, Vector2(92, 80))
 	_slots.changed.connect(_build_cards)
 	_slots.selection_changed.connect(_build_cards)
 	root.add_child(_slots)
-	_skip = UiKit.button("", 20, Vector2(160, 46), Color("5a4570"))
+	var bottom := HBoxContainer.new()
+	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
+	bottom.add_theme_constant_override("separation", 14)
+	root.add_child(bottom)
+	_skip = UiKit.button("", 22, Vector2(220, 64), Color("5a4570"))
 	_skip.pressed.connect(_close)
-	_ad_reroll = UiKit.button("", 18, Vector2(200, 46), Color("2a6f9a"))   # ödüllü reklam: teklifleri yenile
+	_ad_reroll = UiKit.button("", 20, Vector2(260, 64), Color("2a6f9a"))   # ödüllü reklam: teklifleri yenile
 	_ad_reroll.pressed.connect(_on_ad_reroll)
-	head.add_child(_ad_reroll)
-	head.add_child(_skip)   # başlık satırında: uzun kartlarda ekrandan taşmasın
+	bottom.add_child(_ad_reroll)
+	bottom.add_child(_skip)
 
 
 func open() -> void:

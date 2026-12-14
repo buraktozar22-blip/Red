@@ -51,8 +51,7 @@ func _ready() -> void:
 	om.shader = OVERLAY
 	overlay.material = om
 	add_child(overlay)
-	resized.connect(_city.queue_redraw)
-	resized.connect(_hero.queue_redraw)
+	resized.connect(_on_resized)
 	for i in ASH_COUNT:
 		_ash.append(_new_ash(true))
 	# sürü: 3 sıra (0 = uzak, 2 = yakın)
@@ -62,6 +61,26 @@ func _ready() -> void:
 			_zombies.append({"x": _rng.randf_range(0.3, 1.15), "row": row, "speed": _rng.randf_range(0.004, 0.009) * (1.0 + row * 0.5),
 				"phase": _rng.randf() * TAU, "k": _rng.randf_range(0.85, 1.15), "lean": _rng.randf_range(0.05, 0.35),
 				"arm": _rng.randi_range(0, 2), "tilt": _rng.randf_range(-0.35, 0.35)})
+
+
+## Dikey ekran (oyun dikey): ufuk daha yukarıda, ölçek genişliğe göre; yatayda eski afiş düzeni
+func _portrait() -> bool:
+	return size.y > size.x * 1.15
+
+
+func _horizon() -> float:
+	return 0.5 if _portrait() else HORIZON
+
+
+## Ölçek birimi: yatayda ekran yüksekliği, dikeyde ekran genişliği (720 tabanında ikisi de ~720)
+func _unit() -> float:
+	return size.x if _portrait() else size.y
+
+
+func _on_resized() -> void:
+	(_sky.material as ShaderMaterial).set_shader_parameter("horizon", _horizon())
+	_city.queue_redraw()
+	_hero.queue_redraw()
 
 
 func _layer(cb: Callable) -> Control:
@@ -103,7 +122,7 @@ func _process(delta: float) -> void:
 	_horde.queue_redraw()
 	_fx.queue_redraw()
 	# kahraman: hafif nefes alma (yeniden çizim yok, yalnızca dönüşüm)
-	_hero.pivot_offset = Vector2(s.x * 0.2, s.y)
+	_hero.pivot_offset = _hero_feet()
 	_hero.scale = Vector2(1.0, 1.0 + sin(_t * 1.6) * 0.004)
 
 
@@ -111,12 +130,12 @@ func _process(delta: float) -> void:
 
 func _draw_city() -> void:
 	var s := size
-	var hy := s.y * HORIZON
+	var hy := s.y * _horizon()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 777
-	# büyük kızıl ay + katmanlı hale
-	var moon := Vector2(s.x * 0.36, s.y * 0.3)
-	var mr := s.y * 0.17
+	# büyük kızıl ay + katmanlı hale (dikeyde üstte ortada, logonun arkasında)
+	var moon := Vector2(s.x * 0.5, s.y * 0.24) if _portrait() else Vector2(s.x * 0.36, s.y * 0.3)
+	var mr := s.x * 0.34 if _portrait() else s.y * 0.17
 	for i in 10:
 		_city.draw_circle(moon, mr * (1.15 + i * 0.22), Color(0.75, 0.16, 0.08, 0.035))
 	_city.draw_circle(moon, mr, Color(0.78, 0.3, 0.2))
@@ -169,19 +188,20 @@ func _draw_city() -> void:
 
 func _draw_horde() -> void:
 	var s := size
-	var hy := s.y * HORIZON
-	var row_y := [hy + 14.0, hy + s.y * 0.1, hy + s.y * 0.24]
+	var hy := s.y * _horizon()
+	var u := _unit()
+	var row_y := [hy + 14.0, hy + u * 0.1, hy + u * 0.24]
 	var row_k := [0.55, 0.85, 1.35]
 	var row_col := [Color(0.2, 0.07, 0.07), Color(0.09, 0.04, 0.045), BODY]
 	for row in 3:
 		for z in _zombies:
 			if z["row"] != row:
 				continue
-			var k: float = row_k[row] * z["k"] * s.y / 720.0
+			var k: float = row_k[row] * z["k"] * u / 720.0
 			_draw_shambler(Vector2(z["x"] * s.x, row_y[row]), k, z, row_col[row], row == 2)
 		if row < 2:   # sıralar arası yer sisi
 			var fy: float = row_y[row] + 6.0
-			var fh := s.y * 0.14
+			var fh := u * 0.14
 			_horde.draw_polygon(PackedVector2Array([Vector2(0, fy - fh), Vector2(s.x, fy - fh), Vector2(s.x, fy + 8.0), Vector2(0, fy + 8.0)]),
 				PackedColorArray([Color(0.3, 0.12, 0.1, 0.0), Color(0.3, 0.12, 0.1, 0.0), Color(0.22, 0.09, 0.08, 0.55), Color(0.22, 0.09, 0.08, 0.55)]))
 
@@ -230,10 +250,17 @@ func _shambler_shape(p: Vector2, hip: Vector2, sh: Vector2, head: Vector2, k: fl
 # ---------------- Kahraman ----------------
 
 ## Solda, moloz yığınının üstünde duran tüfekli hayatta kalan (birim: boy 100, ayak tabanı = 0)
+func _hero_feet() -> Vector2:
+	var s := size
+	if _portrait():   # dikey: ufkun biraz altında, solda (butonlar altta kalır)
+		return Vector2(s.x * 0.2, s.y * _horizon() + _unit() * 0.36)
+	return Vector2(s.x * 0.2, s.y * 0.93)
+
+
 func _draw_hero() -> void:
 	var s := size
-	var k := s.y * 0.0062
-	var feet := Vector2(s.x * 0.2, s.y * 0.93)
+	var k := _unit() * (0.0042 if _portrait() else 0.0062)
+	var feet := _hero_feet()
 	var mound := PackedVector2Array([Vector2(feet.x - 52 * k, s.y + 2), Vector2(feet.x - 30 * k, feet.y + 2 * k), Vector2(feet.x - 8 * k, feet.y - 3 * k),
 		Vector2(feet.x + 22 * k, feet.y + 1 * k), Vector2(feet.x + 48 * k, feet.y + 9 * k), Vector2(feet.x + 70 * k, s.y + 2)])
 	# moloz yığını: kenar ışığı + gövde

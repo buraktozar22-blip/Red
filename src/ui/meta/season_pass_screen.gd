@@ -3,39 +3,35 @@ extends MetaScreen
 ## Premium hattı Play'den "season_pass" satın alınarak o sezon için açılır (Products / Ads.iap_buy).
 ## Test: --pass-xp=N, --pass-premium, --iap-test (satın alma hemen gerçekleşir)
 
-const COL_W := 150.0
-const CARD_H := 168.0
+const NUM_W := 56.0
+const CARD_H := 158.0
 
 var _scroll: ScrollContainer
-var _strip: HBoxContainer
-var _head: HBoxContainer
+var _strip: VBoxContainer
+var _head: VBoxContainer
 
 
 func _ready() -> void:
 	build(tr("PASS_TITLE"), false)
 	SeasonPass.apply_test_args()
-	_head = HBoxContainer.new()
-	_head.add_theme_constant_override("separation", 14)
+	_head = VBoxContainer.new()
+	_head.add_theme_constant_override("separation", 8)
 	content.add_child(_head)
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 8)
-	content.add_child(body)
-	# solda hat adları
-	var names := VBoxContainer.new()
+	# Dikey ekran: kademeler alt alta; her satırda ücretsiz + premium ödül yan yana
+	var names := HBoxContainer.new()
 	names.add_theme_constant_override("separation", 8)
-	names.custom_minimum_size = Vector2(120, 0)
-	body.add_child(names)
+	content.add_child(names)
 	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 34)
+	gap.custom_minimum_size = Vector2(NUM_W, 0)
 	names.add_child(gap)
 	names.add_child(_lane_label(tr("PASS_FREE"), Color("8fe03a")))
 	names.add_child(_lane_label(tr("PASS_PREMIUM"), Color("ffd84a")))
 	_scroll = ScrollContainer.new()
-	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(_scroll)
-	_strip = HBoxContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(_scroll)
+	_strip = VBoxContainer.new()
+	_strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_strip.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_strip)
 	info_label.text = tr("PASS_INFO").format({"cap": SeasonPass.RUN_XP_CAP})
@@ -51,15 +47,13 @@ func _ready() -> void:
 
 func _lane_label(t: String, col: Color) -> Control:
 	var l := UiKit.label(t, 22, col)
-	l.custom_minimum_size = Vector2(120, CARD_H)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
 
 
 func _scroll_to_current() -> void:
 	await get_tree().process_frame
-	_scroll.scroll_horizontal = int(maxf(SeasonPass.tier() - 2, 0) * (COL_W + 8.0))
+	_scroll.scroll_vertical = int(maxf(SeasonPass.tier() - 2, 0) * (CARD_H + 8.0))
 
 
 func _rebuild() -> void:
@@ -68,9 +62,8 @@ func _rebuild() -> void:
 		c.queue_free()
 	for c in _strip.get_children():
 		c.queue_free()
-	# üst satır: sezon + kademe çubuğu + premium + hepsini al
+	# üst: sezon + kademe çubuğu; altında hepsini al + premium
 	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_head.add_child(left)
 	left.add_child(UiKit.label(tr("PASS_SEASON").format({"name": Season.display(Season.current()), "days": Season.days_left()}),
 			22, Color("ffb070"), HORIZONTAL_ALIGNMENT_LEFT))
@@ -80,7 +73,8 @@ func _rebuild() -> void:
 	left.add_child(row)
 	row.add_child(UiKit.label(tr("PASS_TIER").format({"t": t, "m": SeasonPass.TIERS}), 26, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT))
 	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(320, 18)
+	bar.custom_minimum_size = Vector2(240, 18)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.show_percentage = false
 	bar.max_value = SeasonPass.XP_PER_TIER
@@ -88,37 +82,42 @@ func _rebuild() -> void:
 	row.add_child(bar)
 	if t < SeasonPass.TIERS:
 		row.add_child(UiKit.label("%d / %d" % [int(bar.value), SeasonPass.XP_PER_TIER], 18, Color("d8d0e0")))
+	var btns := HBoxContainer.new()
+	btns.add_theme_constant_override("separation", 12)
+	_head.add_child(btns)
 	var n := SeasonPass.claimable_count()
-	var all := UiKit.button(tr("PASS_CLAIM_ALL").format({"n": n}), 22, Vector2(220, 64), Color("2f8f4e"))
+	var all := UiKit.button(tr("PASS_CLAIM_ALL").format({"n": n}), 22, Vector2(0, 64), Color("2f8f4e"))
+	all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	all.disabled = n == 0
 	all.pressed.connect(func() -> void:
 		if SeasonPass.claim_all() > 0:
 			Sfx.play(&"level_up")
 			_rebuild())
-	_head.add_child(all)
+	btns.add_child(all)
 	if SeasonPass.is_premium():
-		_head.add_child(UiKit.label(tr("PASS_ACTIVE"), 24, UiKit.GOLD))
+		btns.add_child(UiKit.label(tr("PASS_ACTIVE"), 24, UiKit.GOLD))
 	else:
 		var price := Ads.iap_price(Products.PASS)
-		var buy := UiKit.button(tr("PASS_BUY").format({"p": price if price != "" else "—"}), 24, Vector2(300, 64), Color("b8781e"))
+		var buy := UiKit.button(tr("PASS_BUY").format({"p": price if price != "" else "—"}), 22, Vector2(0, 64), Color("b8781e"))
+		buy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		buy.disabled = price == ""
 		buy.pressed.connect(func() -> void:
 			UiSound.click()
 			Ads.iap_buy(Products.PASS))
-		_head.add_child(buy)
+		btns.add_child(buy)
 		if not Ads.iap_available():
 			buy.tooltip_text = tr("IAP_PLAY_ONLY")
-	# 30 kademe sütunu
+	# 30 kademe satırı
 	for k in range(1, SeasonPass.TIERS + 1):
-		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 8)
-		col.custom_minimum_size = Vector2(COL_W, 0)
-		var num := UiKit.label(str(k), 24, UiKit.GOLD if k <= t else Color("7a7080"))
-		num.custom_minimum_size = Vector2(0, 34)
-		col.add_child(num)
-		col.add_child(_reward_card(k, false))
-		col.add_child(_reward_card(k, true))
-		_strip.add_child(col)
+		var row2 := HBoxContainer.new()
+		row2.add_theme_constant_override("separation", 8)
+		var num := UiKit.label(str(k), 28, UiKit.GOLD if k <= t else Color("7a7080"))
+		num.custom_minimum_size = Vector2(NUM_W, 0)
+		num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row2.add_child(num)
+		row2.add_child(_reward_card(k, false))
+		row2.add_child(_reward_card(k, true))
+		_strip.add_child(row2)
 
 
 func _reward_card(k: int, premium: bool) -> Control:
@@ -129,7 +128,8 @@ func _reward_card(k: int, premium: bool) -> Control:
 	var locked := premium and not SeasonPass.is_premium()
 	var border := Color("8fe03a") if claimed else (UiKit.GOLD if can else (Color("b8781e") if premium else Color("5a4570")))
 	var p := card(border)
-	p.custom_minimum_size = Vector2(COL_W, CARD_H)
+	p.custom_minimum_size = Vector2(0, CARD_H)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	p.add_child(box)
@@ -171,10 +171,10 @@ func _reward_art(r: Dictionary) -> Control:
 			var c := CharacterDB.get_character("butcher")
 			var v := UiKit.character_icon(c, 0.95)
 			(v as AdventurerVisual).apply_character(c, String(r["id"]))
-			return UiKit.icon_box(v, Vector2(0, 82), Vector2(0, -4))
+			return UiKit.icon_box(v, Vector2(0, 72), Vector2(0, -4))
 		"gems":
-			return UiKit.gem_art(Vector2(0, 82), mini(1 + int(r["n"]) / 30, 4))
+			return UiKit.gem_art(Vector2(0, 72), mini(1 + int(r["n"]) / 30, 4))
 	var l := UiKit.label("✚" if String(r["id"]) == "revive_kit" else ("▣" if String(r["id"]) == "supply_crate" else "⚔"), 44, Color("7ad8ff"))
-	l.custom_minimum_size = Vector2(0, 82)
+	l.custom_minimum_size = Vector2(0, 72)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return l

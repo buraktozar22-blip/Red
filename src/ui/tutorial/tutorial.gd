@@ -75,7 +75,7 @@ func _build() -> void:
 	_panel.add_child(row)
 	_label = UiKit.label("", 28, Color.WHITE)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label.custom_minimum_size = Vector2(560, 0)
+	_label.custom_minimum_size = Vector2(minf(560.0, get_viewport_rect().size.x - 120.0), 0)
 	row.add_child(_label)
 	_count = UiKit.label("", 28, Color("ffcf4a"))
 	row.add_child(_count)
@@ -96,8 +96,9 @@ func skip_button() -> Control:
 func _process(delta: float) -> void:
 	_t += delta
 	var vp := get_viewport_rect().size
-	_panel.position = Vector2((vp.x - _panel.size.x) * 0.5, 150)
-	_skip.position = Vector2(_panel.position.x + _panel.size.x + 12, _panel.position.y + (_panel.size.y - _skip.size.y) * 0.5)
+	# Dikey ekran: HUD'nin altında ortada; "Geç" tuşu panelin altında sağda
+	_panel.position = Vector2((vp.x - _panel.size.x) * 0.5, 210)
+	_skip.position = Vector2(_panel.position.x + _panel.size.x - _skip.size.x, _panel.position.y + _panel.size.y + 10)
 	if wave_manager and RunState.wave == 1 and _step != Step.DONE:
 		wave_manager.event_spawn_mult = minf(wave_manager.event_spawn_mult, 0.55)   # ısınma: seyrek zombi
 	match _step:

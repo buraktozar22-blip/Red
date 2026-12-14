@@ -1,6 +1,7 @@
 class_name WeaponSlots
-extends HBoxContainer
+extends VBoxContainer
 ## Sahip olunan silahlar: slot kutuları + seçilen silahın TÜM özellikleri + Sat / Birleştir.
+## Dikey ekran: slotlar üstte (sığmazsa alt satıra kayar), seçilen silahın bilgisi altında.
 ## Mağaza, Boss Sandığı ve duraklatma menüsünde ortak. Satış/birleştirme kapatılabilir (duraklatmada yalnızca bakılır).
 
 signal changed   ## satış / birleştirme sonrası (üst ekran tekliflerini tazeler)
@@ -12,7 +13,7 @@ var hint_text := ""
 
 var selected: int = -1
 var _title: Label
-var _box: HBoxContainer
+var _box: HFlowContainer
 var _name: Label
 var _info: Label
 var _sell: Button
@@ -22,19 +23,19 @@ var _merge: Button
 func _init(actions := true, slot := Vector2(104, 92)) -> void:
 	allow_actions = actions
 	slot_size = slot
-	add_theme_constant_override("separation", 12)
+	add_theme_constant_override("separation", 8)
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 6)
 	add_child(left)
 	_title = UiKit.label("", 22, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
 	left.add_child(_title)
-	_box = HBoxContainer.new()
-	_box.add_theme_constant_override("separation", 8)
+	_box = HFlowContainer.new()
+	_box.add_theme_constant_override("h_separation", 8)
+	_box.add_theme_constant_override("v_separation", 8)
 	left.add_child(_box)
 
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.custom_minimum_size.x = 380
 	right.add_theme_constant_override("separation", 2)
 	add_child(right)
 	_name = UiKit.label("", 22, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
@@ -77,6 +78,8 @@ func refresh() -> void:
 	if selected >= RunState.weapons.size():
 		selected = -1
 	_title.text = tr("SHOP_YOUR_WEAPONS").format({"n": RunState.weapons.size(), "m": RunState.max_weapon_slots()})
+	# Sığdığı kadar tek satır (ortalandığı kaplarda gereksiz alt satıra kaymasın)
+	_box.custom_minimum_size.x = minf(RunState.max_weapon_slots() * (slot_size.x + 8.0) - 8.0, 660.0)
 	for i in RunState.max_weapon_slots():
 		if i < RunState.weapons.size():
 			_box.add_child(_slot(i))

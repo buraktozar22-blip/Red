@@ -15,7 +15,7 @@ var _wave_reward: bool = false   ## şu anki seçim dalga ödülü mü (seviye a
 
 @onready var title_label: Label = %TitleLabel
 @onready var subtitle_label: Label = %SubtitleLabel
-@onready var cards_box: HBoxContainer = %Cards
+@onready var cards_box: GridContainer = %Cards   ## dikey ekran: 2x2
 @onready var reroll_button: Button = %RerollButton
 @onready var materials_label: Label = %MaterialsLabel
 
@@ -75,7 +75,7 @@ func _build_cards() -> void:
 		var amount: float = opt["amount"]
 		var color: Color = GameConst.RARITY_COLORS[rarity]
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(250, 300)
+		b.custom_minimum_size = Vector2(300, 280)
 		b.focus_mode = Control.FOCUS_NONE
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.text = "%s\n\n%s\n\n%s" % [tr(GameConst.RARITY_KEYS[rarity]).to_upper(),

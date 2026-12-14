@@ -6,7 +6,7 @@ extends Control
 
 signal closed
 
-const CARD_SIZE := Vector2(272, 316)
+const CARD_SIZE := Vector2(330, 300)
 
 var _offers: Array = []
 
@@ -15,7 +15,7 @@ var _materials: Label
 var _reroll: Button
 var _ad_reroll: Button
 var _go: Button
-var _cards: HBoxContainer
+var _cards: GridContainer
 var _slots: WeaponSlots
 var _items_label: Label
 
@@ -52,31 +52,29 @@ func _build() -> void:
 	root.add_theme_constant_override("separation", 6)
 	pad.add_child(root)
 
-	# --- Üst çubuk ---
+	# --- Üst çubuk (dikey ekran: başlık + malzeme) ---
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	root.add_child(top)
-	_title = UiKit.label("", 38, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	_title = UiKit.label("", 36, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_title)
 	_materials = UiKit.label("", 30, Color("9bf06b"))
 	top.add_child(_materials)
-	_reroll = UiKit.button("", 24, Vector2(230, 64))
-	_reroll.pressed.connect(_on_reroll)
-	top.add_child(_reroll)
-	_ad_reroll = UiKit.button("", 20, Vector2(190, 64), Color("2a6f9a"))   # ödüllü reklam: ücretsiz yenile
-	_ad_reroll.pressed.connect(_on_ad_reroll)
-	top.add_child(_ad_reroll)
-	_go = UiKit.button("", 26, Vector2(280, 64), Color("2f8f4e"))
-	_go.pressed.connect(_on_go)
-	top.add_child(_go)
 
-	# --- Teklifler ---
-	_cards = HBoxContainer.new()
-	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
-	_cards.add_theme_constant_override("separation", 16)
-	_cards.custom_minimum_size = Vector2(0, CARD_SIZE.y)
-	root.add_child(_cards)
+	# --- Teklifler (2 sütun; çok teklif varsa kaydırılır) ---
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(scroll)
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
+	_cards = GridContainer.new()
+	_cards.columns = 2
+	_cards.add_theme_constant_override("h_separation", 14)
+	_cards.add_theme_constant_override("v_separation", 14)
+	center.add_child(_cards)
 
 	# --- Silahlar (seçilen silahın tüm özellikleri + sat / birleştir) ---
 	_slots = WeaponSlots.new(true, Vector2(96, 84))
@@ -85,8 +83,23 @@ func _build() -> void:
 
 	_items_label = UiKit.label("", 17, Color("e8e0f0"), HORIZONTAL_ALIGNMENT_LEFT)
 	_items_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_items_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(_items_label)
+
+	# --- Alt çubuk: başparmak bölgesi ---
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 12)
+	root.add_child(bottom)
+	_reroll = UiKit.button("", 24, Vector2(0, 72))
+	_reroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reroll.pressed.connect(_on_reroll)
+	bottom.add_child(_reroll)
+	_ad_reroll = UiKit.button("", 20, Vector2(0, 72), Color("2a6f9a"))   # ödüllü reklam: ücretsiz yenile
+	_ad_reroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ad_reroll.pressed.connect(_on_ad_reroll)
+	bottom.add_child(_ad_reroll)
+	_go = UiKit.button("", 30, Vector2(0, 92), Color("2f8f4e"))
+	_go.pressed.connect(_on_go)
+	root.add_child(_go)
 
 
 # ---------------- Akış ----------------
@@ -190,11 +203,10 @@ func _synergy_text(sets: Array[String]) -> String:
 	return out
 
 
-## 5+ teklifte kartlar ekrana sığacak kadar daralır (taşma olmasın)
+## 2 sütun: ekran genişliğine göre (dikey ekran)
 func _card_width() -> float:
-	var n := maxi(_offers.size(), 1)
-	var avail := get_viewport_rect().size.x - 70.0
-	return clampf((avail - 16.0 * (n - 1)) / n, 200.0, CARD_SIZE.x)
+	var avail := get_viewport_rect().size.x - 60.0
+	return clampf((avail - 14.0) / 2.0, 220.0, 420.0)
 
 
 func _make_card(offer: Dictionary) -> Control:

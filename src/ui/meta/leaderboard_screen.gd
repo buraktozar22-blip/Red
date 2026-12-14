@@ -2,8 +2,9 @@ extends MetaScreen
 ## Sıralama ekranı (Megabonk tarzı): Yerel / Dünya sekmesi, karakter filtresi, oyuncu adı.
 ## Satırlar: sıra, ad, karakter, tehlike, dalga, öldürme, boss, skor. Son run vurgulanır.
 
-const COLS := [[0.07, "RANK_COL_POS"], [0.25, "RANK_COL_NAME"], [0.16, "RANK_COL_CHAR"], [0.09, "RANK_COL_DANGER"],
-	[0.09, "RANK_COL_WAVE"], [0.11, "RANK_COL_KILLS"], [0.08, "RANK_COL_BOSS"], [0.15, "RANK_COL_SCORE"]]
+## Dikey ekran: 6 sütun (öldürme / boss sütunları dar ekranda okunmadığı için gösterilmez)
+const COLS := [[0.10, "RANK_COL_POS"], [0.27, "RANK_COL_NAME"], [0.20, "RANK_COL_CHAR"], [0.10, "RANK_COL_DANGER"],
+	[0.11, "RANK_COL_WAVE"], [0.22, "RANK_COL_SCORE"]]
 
 ## Sekmeler: local (cihazdaki run'lar), world (tüm zamanlar), season (bu ay, Season), country (ülke), weekly
 var _mode: String = "local"
@@ -28,17 +29,21 @@ func _ready() -> void:
 	_name_edit = LineEdit.new()
 	_name_edit.text = Leaderboard.player_name()
 	_name_edit.max_length = 18
-	_name_edit.custom_minimum_size = Vector2(230, 56)
+	_name_edit.custom_minimum_size = Vector2(240, 56)
+	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.add_theme_font_size_override("font_size", 24)
 	_name_edit.text_submitted.connect(func(_t: String) -> void: _save_name())
 	top.add_child(_name_edit)
 	var save := UiKit.button(tr("RANK_SAVE_NAME"), 22, Vector2(140, 56), Color("2f6f8f"))
 	save.pressed.connect(_save_name)
 	top.add_child(save)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(spacer)
+	var top2 := HBoxContainer.new()   # dikey ekran: ülke + karakter süzgeci ikinci satırda
+	top2.add_theme_constant_override("separation", 12)
+	content.add_child(top2)
+	top = top2
 	_country_pick = OptionButton.new()
+	_country_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_country_pick.clip_text = true
 	_country_pick.custom_minimum_size = Vector2(220, 56)
 	_country_pick.add_theme_font_size_override("font_size", 20)
 	_fill_countries()
@@ -48,6 +53,7 @@ func _ready() -> void:
 	top.add_child(_country_pick)
 	var filter := OptionButton.new()
 	filter.custom_minimum_size = Vector2(200, 56)
+	filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	filter.add_theme_font_size_override("font_size", 22)
 	filter.add_item(tr("RANK_ALL_CHARS"))
 	filter.set_item_metadata(0, "")
@@ -65,7 +71,8 @@ func _ready() -> void:
 	content.add_child(tabs)
 	for t: Array in [["local", "RANK_TAB_LOCAL"], ["world", "RANK_TAB_WORLD"], ["season", "RANK_TAB_SEASON"],
 			["country", "RANK_TAB_COUNTRY"], ["weekly", "RANK_TAB_WEEKLY"]]:
-		var b := UiKit.button(tr(t[1]), 22, Vector2(150, 52))
+		var b := UiKit.button(tr(t[1]), 18, Vector2(80, 56))
+		b.clip_text = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_set_mode.bind(String(t[0])))
 		tabs.add_child(b)
@@ -74,7 +81,8 @@ func _ready() -> void:
 	_info = UiKit.label("", 19, Color("ffb070"), HORIZONTAL_ALIGNMENT_LEFT)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(_info)
-	_best = UiKit.label("", 23, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	_best = UiKit.label("", 22, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	_best.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(_best)
 	content.add_child(_row_box(_header(), Color(0.55, 0.16, 0.12, 0.55)))
 	var sc := ScrollContainer.new()
@@ -231,8 +239,7 @@ func _fill(arr: Array, local: bool) -> void:
 		var dz := RunState.get_config().get_danger(int(e.get("danger", 1)))
 		var cells := [
 			"#%d" % i, String(e.get("name", "?")), tr(c.name_key) if c else String(e.get("char", "?")),
-			str(int(e.get("danger", 1))), str(int(e.get("wave", 0))), UiKit.thousands(int(e.get("kills", 0))),
-			str(int(e.get("bosses", 0))), UiKit.thousands(int(e.get("score", 0))),
+			str(int(e.get("danger", 1))), str(int(e.get("wave", 0))), UiKit.thousands(int(e.get("score", 0))),
 		]
 		var highlight := (local and int(e.get("time", -2)) == last) or (not local and String(e.get("name", "")) == me)
 		var col := Color("ffd84a") if i == 1 else (Color("d8dde6") if i == 2 else (Color("e0a070") if i == 3 else Color("e8e0f0")))
@@ -252,7 +259,7 @@ func _cells(texts: Array, col: Color, danger_col: Color) -> HBoxContainer:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 6)
 	for k in texts.size():
-		var l := UiKit.label(str(texts[k]), 22, danger_col if k == 3 else col, HORIZONTAL_ALIGNMENT_LEFT if k == 1 or k == 2 else HORIZONTAL_ALIGNMENT_CENTER)
+		var l := UiKit.label(str(texts[k]), 20, danger_col if k == 3 else col, HORIZONTAL_ALIGNMENT_LEFT if k == 1 or k == 2 else HORIZONTAL_ALIGNMENT_CENTER)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.size_flags_stretch_ratio = float(COLS[k][0]) * 100.0
 		l.clip_text = true

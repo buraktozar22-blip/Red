@@ -19,10 +19,12 @@ func _ready() -> void:
 	continue_button.pressed.connect(_on_continue)
 	_secondary = UiKit.button("", 30, continue_button.custom_minimum_size, Color("b0482a"))
 	_secondary.visible = false
+	_secondary.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_secondary.pressed.connect(_on_secondary)
 	continue_button.get_parent().add_child(_secondary)
 	_extra = UiKit.button("", 26, Vector2(continue_button.custom_minimum_size.x, 70), Color("2f8f4e"))
 	_extra.visible = false
+	_extra.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_extra.pressed.connect(func() -> void:
 		if _extra_action.is_valid():
 			_extra.disabled = true

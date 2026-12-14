@@ -64,14 +64,15 @@ func _build_actions() -> void:
 	_action_box.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_action_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_action_box)
-	ult_button = ActionButton.new(tr("HUD_ULT"), Color("ff6a3a"), 132.0)
+	# Dikey ekran: sağ başparmak bölgesi (alt sağ), sistem hareket çubuğundan biraz yukarıda
+	ult_button = ActionButton.new(tr("HUD_ULT"), Color("ff6a3a"), 140.0)
 	ult_button.ready_glow = true
-	ult_button.position = Vector2(-168, -170)
+	ult_button.position = Vector2(-172, -212)
 	ult_button.set_fill(0.0)
 	ult_button.pressed.connect(ultimate_pressed.emit)
 	_action_box.add_child(ult_button)
-	dash_button = ActionButton.new(tr("HUD_DASH"), Color("6ad0ff"), 96.0)
-	dash_button.position = Vector2(-290, -118)
+	dash_button = ActionButton.new(tr("HUD_DASH"), Color("6ad0ff"), 104.0)
+	dash_button.position = Vector2(-300, -150)
 	dash_button.pressed.connect(dash_pressed.emit)
 	_action_box.add_child(dash_button)
 	_combo_label = Label.new()
@@ -122,9 +123,10 @@ func announce(text: String, color: Color, target: Node2D = null) -> void:
 	var l := UiKit.label(text, 44, color)
 	l.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	l.offset_top = 170
-	l.offset_left = -500
-	l.offset_right = 500
+	l.offset_top = 240
+	l.offset_left = -340
+	l.offset_right = 340
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_color_override("font_outline_color", Color("1a1418"))
 	l.add_theme_constant_override("outline_size", 10)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -149,7 +151,7 @@ func survive_banner(milestone: int = 0) -> void:
 	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var big := UiKit.label(tr("SURVIVE_TITLE"), 96, Color("ff4f5e"))
+	var big := UiKit.label(tr("SURVIVE_TITLE"), 84, Color("ff4f5e"))
 	big.add_theme_color_override("font_outline_color", Color("1a0a0c"))
 	big.add_theme_constant_override("outline_size", 16)
 	box.add_child(big)
@@ -206,10 +208,10 @@ func _build_boss_ui() -> void:
 	_boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_boss_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_boss_box.grow_vertical = Control.GROW_DIRECTION_END
-	_boss_box.offset_top = 168
-	_boss_box.custom_minimum_size = Vector2(760, 0)
-	_boss_box.offset_left = -380
-	_boss_box.offset_right = 380
+	_boss_box.offset_top = 160
+	_boss_box.custom_minimum_size = Vector2(640, 0)
+	_boss_box.offset_left = -320
+	_boss_box.offset_right = 320
 	_boss_box.add_theme_constant_override("separation", 4)
 	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_boss_box)
@@ -219,8 +221,9 @@ func _build_boss_ui() -> void:
 	_banner.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_banner.offset_top = -140
 	_banner.offset_bottom = -60
-	_banner.offset_left = -500
-	_banner.offset_right = 500
+	_banner.offset_left = -350
+	_banner.offset_right = 350
+	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_banner.add_theme_constant_override("outline_size", 12)
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.visible = false
@@ -237,7 +240,7 @@ func _on_boss_spawned(enemy: Node2D) -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(760, 30 if _boss_bars.is_empty() else 22)
+	bar.custom_minimum_size = Vector2(640, 30 if _boss_bars.is_empty() else 22)
 	bar.max_value = e.max_hp
 	bar.value = e.hp
 	var bg := StyleBoxFlat.new()
@@ -269,6 +272,8 @@ func _process(delta: float) -> void:
 	if _syn_t <= 0.0:
 		_syn_t = 1.0
 		_refresh_synergies()
+	# Boss çubuğu üstte genişçe durur; sinerji listesi onun altına kayar
+	_syn_label.position.y = 168.0 if _boss_bars.is_empty() else _boss_box.position.y + _boss_box.size.y + 10.0
 	for i in range(_boss_bars.size() - 1, -1, -1):
 		var b: Dictionary = _boss_bars[i]
 		var e: Enemy = b["enemy"]
@@ -333,7 +338,7 @@ func _on_wave_started(wave: int, duration: float) -> void:
 func _on_boss_phase_started(_wave_no: int) -> void:
 	_boss_wave = true
 	timer_label.text = tr("HUD_KILL_BOSS")
-	timer_label.add_theme_font_size_override("font_size", 44)
+	timer_label.add_theme_font_size_override("font_size", 32)   # dikey: duraklat tuşuna taşmasın
 	timer_label.modulate = Color("ff4f5e")
 
 

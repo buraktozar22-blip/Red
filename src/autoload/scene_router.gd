@@ -6,7 +6,6 @@ const FADE_TIME := 0.2
 
 var _fade: ColorRect
 var _busy: bool = false
-var _rotate_hint: Control
 
 
 func _ready() -> void:
@@ -19,35 +18,23 @@ func _ready() -> void:
 	_fade.modulate.a = 0.0
 	add_child(_fade)
 	_build_rotate_hint()
-	get_viewport().size_changed.connect(_update_rotate_hint)
+	get_window().size_changed.connect(_update_rotate_hint)
 	_update_rotate_hint()
 
 
-## Oyun yatay ekran içindir. (Android'de yön kilitli; web'de telefon dik tutulursa uyarı gösterilir.)
+## Oyun DİKEY ekran içindir (Android'de yön kilitli). Pencere yataysa (masaüstü tarayıcı,
+## yan tutulmuş telefon) oyun ortada 9:16 dikey şerit olarak gösterilir (KEEP), dikeyde
+## ekranın tamamı kullanılır (EXPAND).
 func _build_rotate_hint() -> void:
-	_rotate_hint = ColorRect.new()
-	(_rotate_hint as ColorRect).color = Color("1b1426")
-	_rotate_hint.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_rotate_hint.mouse_filter = Control.MOUSE_FILTER_STOP
-	var label := Label.new()
-	label.text = "ROTATE_DEVICE"
-	label.set_anchors_preset(Control.PRESET_FULL_RECT)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 64)
-	_rotate_hint.add_child(label)
-	_rotate_hint.visible = false
-	add_child(_rotate_hint)
+	pass
 
 
 func _update_rotate_hint() -> void:
-	var vp := get_viewport().get_visible_rect().size
-	var portrait := vp.y > vp.x
-	_rotate_hint.visible = portrait
-	if portrait and not get_tree().paused and get_tree().current_scene is Game:
-		var game := get_tree().current_scene as Game
-		game.pause_from_outside()
+	var win := get_window()
+	var ws := Vector2(win.size)
+	var want := Window.CONTENT_SCALE_ASPECT_KEEP if ws.x > ws.y * 0.75 else Window.CONTENT_SCALE_ASPECT_EXPAND
+	if win.content_scale_aspect != want:
+		win.content_scale_aspect = want
 
 
 func go_to(scene_path: String) -> void:

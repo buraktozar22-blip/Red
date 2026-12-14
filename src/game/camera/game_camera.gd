@@ -5,11 +5,11 @@ extends Camera2D
 ## - Arena sınırlarının çok dışını göstermez
 ## - Ekran sarsıntısı (Events.screen_shake_requested), Ayarlar'dan kapatılabilir
 
-## Ekranda en az görünecek dünya alanı (piksel). Zoom her iki kenara göre hesaplanır,
-## küçük olanı seçilir: telefon dik tutulsa bile karakter devleşmez.
-## Küçültürseniz her şey büyür.
-@export var visible_world_height: float = 640.0
-@export var visible_world_width: float = 1138.0
+## Ekranda en az görünecek dünya alanı (piksel). Oyun DİKEY: kısa kenarda (genişlik) en az
+## visible_world_short, uzun kenarda en az visible_world_long görünür; küçük zoom seçilir,
+## böylece tablette/yan tutulmuş ekranda da karakter devleşmez. Küçültürseniz her şey büyür.
+@export var visible_world_short: float = 680.0
+@export var visible_world_long: float = 1210.0
 @export var follow_speed: float = 9.0        ## büyüdükçe kamera daha sıkı takip eder
 @export var look_ahead_distance: float = 70.0
 @export var look_ahead_speed: float = 3.0
@@ -34,7 +34,9 @@ func _ready() -> void:
 
 func _update_zoom() -> void:
 	var vp := get_viewport_rect().size
-	var z := minf(vp.y / maxf(visible_world_height, 100.0), vp.x / maxf(visible_world_width, 100.0))
+	var short_px := minf(vp.x, vp.y)
+	var long_px := maxf(vp.x, vp.y)
+	var z := minf(short_px / maxf(visible_world_short, 100.0), long_px / maxf(visible_world_long, 100.0))
 	zoom = Vector2(z, z)
 
 

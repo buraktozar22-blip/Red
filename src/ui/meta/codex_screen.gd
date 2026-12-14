@@ -5,7 +5,7 @@ extends MetaScreen
 func _ready() -> void:
 	build(tr("CODEX_TITLE"))
 	var grid := GridContainer.new()
-	grid.columns = 5
+	grid.columns = 3   # dikey ekran
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	var center := CenterContainer.new()
@@ -25,7 +25,7 @@ func _evolutions() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(hint)
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = 2   # dikey ekran
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 8)
 	var center := CenterContainer.new()
@@ -38,7 +38,7 @@ func _evolutions() -> void:
 		var known := Evolution.is_known(f) or Achievements.unlock_all_for_test()
 		var col := Evolution.EVO_COLOR if known else Color("5a5260")
 		var p := card(col)
-		p.custom_minimum_size = Vector2(395, 64)
+		p.custom_minimum_size = Vector2(325, 64)
 		var txt := Evolution.recipe_text(f) if known else "%s IV + ???" % WeaponDB.name_of(f)
 		var l := UiKit.label(txt, 19, col.lightened(0.25) if known else Color("a8a0b0"))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -53,7 +53,7 @@ func _card(id: String) -> Control:
 	var master := kills >= MetaProgress.CODEX_MASTER
 	var col := Color("ffd84a") if master else (Color("8fe03a") if found else Color("4a4450"))
 	var p := card(col)
-	p.custom_minimum_size = Vector2(232, 250)
+	p.custom_minimum_size = Vector2(212, 240)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	p.add_child(box)

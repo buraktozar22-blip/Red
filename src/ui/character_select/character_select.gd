@@ -2,8 +2,8 @@ extends Control
 ## Run başlangıcı: 1) karakter  2) tehlike kademesi  3) harita  4) başlangıç silahı  -> oyun.
 ## Arayüz koddan kurulur (UiKit).
 
-const CARD_SIZE := Vector2(166, 196)   # 13 karakter: 7 sütun × 2 satır
-const DANGER_CARD_SIZE := Vector2(300, 212)   ## 8 kademe: 4 + 4
+const CARD_SIZE := Vector2(152, 184)   # dikey ekran: 13 karakter, 4 sütun
+const DANGER_CARD_SIZE := Vector2(316, 168)   ## dikey ekran: 2 sütun
 
 var _selected: CharacterData
 var _title: Label
@@ -43,17 +43,19 @@ func _ready() -> void:
 	_content.alignment = BoxContainer.ALIGNMENT_CENTER
 	root.add_child(_content)
 
+	# Dikey ekran: açıklama tam genişlikte, altında (başparmak bölgesi) Geri + İleri
+	_info = UiKit.label("", 21, Color("e8e0f0"))
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.custom_minimum_size = Vector2(0, 84)
+	root.add_child(_info)
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 16)
 	root.add_child(bar)
-	_back = UiKit.button(tr("BTN_BACK"), 26, Vector2(200, 72))
+	_back = UiKit.button(tr("BTN_BACK"), 26, Vector2(220, 84))
 	_back.pressed.connect(_on_back)
 	bar.add_child(_back)
-	_info = UiKit.label("", 22, Color("e8e0f0"), HORIZONTAL_ALIGNMENT_LEFT)
-	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(_info)
-	_next = UiKit.button(tr("BTN_NEXT"), 28, Vector2(240, 72), Color("2f8f4e"))
+	_next = UiKit.button(tr("BTN_NEXT"), 30, Vector2(0, 84), Color("2f8f4e"))
+	_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_next.pressed.connect(_on_next)
 	bar.add_child(_next)
 
@@ -95,7 +97,7 @@ func _show_characters() -> void:
 	_title.text = tr("SELECT_CHARACTER")
 	_next.visible = true
 	var grid := GridContainer.new()
-	grid.columns = 7
+	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	var center := CenterContainer.new()
@@ -117,7 +119,7 @@ func _character_card(c: CharacterData) -> Control:
 	b.add_theme_stylebox_override("hover", UiKit.card_style(border, 0.1, 7 if sel else 4))
 	b.add_theme_stylebox_override("pressed", UiKit.card_style(UiKit.GOLD, 0.18, 7))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	var icon := UiKit.icon_box(UiKit.character_icon(c, 1.5), CARD_SIZE, Vector2(0, -14))
+	var icon := UiKit.icon_box(UiKit.character_icon(c, 1.4), CARD_SIZE, Vector2(0, -14))
 	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
 	if not unlocked:
 		icon.modulate = Color(0.15, 0.12, 0.2)
@@ -172,16 +174,16 @@ func _show_dangers() -> void:
 	_clear()
 	_title.text = tr("SELECT_DANGER")
 	_next.visible = true
-	# Satırlar ortalı (8 kart: 4 + 4)
+	# Dikey ekran: 2 sütun
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 14)
+	rows.add_theme_constant_override("separation", 12)
 	var center := CenterContainer.new()
 	center.add_child(rows)
 	_content.add_child(center)
 	var cfg := RunState.get_config()
 	var row: HBoxContainer = null
 	for i in range(cfg.min_danger(), cfg.danger_levels.size()):
-		if row == null or row.get_child_count() >= 4:
+		if row == null or row.get_child_count() >= 2:
 			row = HBoxContainer.new()
 			row.alignment = BoxContainer.ALIGNMENT_CENTER
 			row.add_theme_constant_override("separation", 14)
@@ -273,8 +275,9 @@ func _show_maps() -> void:
 	_next.visible = true
 	_next.disabled = false
 	var grid := GridContainer.new()
-	grid.columns = 5
-	grid.add_theme_constant_override("h_separation", 12)
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
 	var center := CenterContainer.new()
 	center.add_child(grid)
 	_content.add_child(center)
@@ -288,7 +291,7 @@ func _map_card(m: MapTheme) -> Control:
 	var sel := String(m.id) == _map
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(226, 300)
+	b.custom_minimum_size = Vector2(316, 262)
 	var border := UiKit.GOLD if sel else m.accent.darkened(0.3)
 	b.add_theme_stylebox_override("normal", UiKit.card_style(border, 0.12 if sel else 0.0, 7 if sel else 4))
 	b.add_theme_stylebox_override("hover", UiKit.card_style(border, 0.1, 7 if sel else 4))
@@ -304,7 +307,7 @@ func _map_card(m: MapTheme) -> Control:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(box)
 	var preview := Control.new()
-	preview.custom_minimum_size = Vector2(0, 150)
+	preview.custom_minimum_size = Vector2(0, 130)
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview.draw.connect(_draw_map_preview.bind(preview, m))
 	box.add_child(preview)
@@ -369,10 +372,13 @@ func _show_weapons() -> void:
 	_title.text = tr("SELECT_WEAPON")
 	_next.visible = false
 	_info.text = "%s: %s%s" % [tr(_selected.name_key), tr(_selected.desc_key), _ult_text(_selected)]
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 16)
-	_content.add_child(row)
+	var row := GridContainer.new()   # dikey ekran: 2 sütun
+	row.columns = 2
+	row.add_theme_constant_override("h_separation", 14)
+	row.add_theme_constant_override("v_separation", 14)
+	var wcenter := CenterContainer.new()
+	wcenter.add_child(row)
+	_content.add_child(wcenter)
 	var options := []
 	for family in _selected.starting_weapon_options:
 		if Achievements.is_weapon_unlocked(family):
@@ -385,7 +391,7 @@ func _show_weapons() -> void:
 			continue
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(250, 380)
+		b.custom_minimum_size = Vector2(316, 360)
 		var col := Color("ffcf4a")
 		b.add_theme_stylebox_override("normal", UiKit.card_style(col.darkened(0.2)))
 		b.add_theme_stylebox_override("hover", UiKit.card_style(col, 0.1))

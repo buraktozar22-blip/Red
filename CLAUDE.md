@@ -100,9 +100,11 @@
   (Projectile._check_enemies); MapProp.resolve düz dizilerle; mobilde Engine.max_fps=60 + max_physics_steps_per_frame=2;
   otomatik grafik düşürmesi kaydedilir (sonraki açılışta düşük başlar). FPS göstergesi sağ üstte, duraklat tuşunun solunda.
 - SIRADAKİ: release imzası/AAB + Google Play. Kullanıcı Play Console hesabını açınca haber verecek; ÖNCE 'başlayalım mı?' diye sor.
-- PLANLANDI (kullanıcı: 14 Aralık 2026 Pazartesi 17.05'ten sonra): oyunu YALNIZCA DİKEY + tek elle oynanır yap (şu an yatay kilitli,
-  project.godot orientation=4, SceneRouter 'cihazı çevir' uyarısı). Adımlar: 1) kamera + HUD (dash/ulti alta), 2) menüler, 3) mağaza/diğer ekranlar,
-  4) simge/açılış/oynanabilir reklam/videolar dikey. Her adımdan sonra link + onay.
+- Bitti (Aralık 2026): oyun YALNIZCA DİKEY + tek elle (kullanıcı isteği: oyuncuların ~%80'i tek elle oynuyor). project.godot 720x1280,
+  orientation=1; yatay pencerede (masaüstü web) SceneRouter içerik oranını KEEP yapar -> ortada 9:16 şerit. Kamera kısa kenarda 680,
+  uzun kenarda 1210 dünya pikseli gösterir. HUD: can/XP sol üst, dalga/süre sağ üst, FPS duraklatın altında, ULTI/DASH sağ alt.
+  Tüm ekranlar dikey düzende (kartlar 2 sütun, alt çubukta Geri/İleri başparmak bölgesinde). CI ekran görüntüleri 720x1560
+  (+ landscape.png / menu_landscape.png yatay kontrol). KALAN (onay bekliyor): 4) oynanabilir reklam + tanıtım videoları dikey oynanışla.
 - HATIRLAT: hesap açılınca ve para kazanmaya başlayınca docs/YAYIN_VE_VERGI.md listesini (W-8BEN, 20/B istisnası, ödeme bekletme,
   imza anahtarı yedeği) kullanıcıya madde madde hatırlat. Kullanıcı açıkça istedi.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

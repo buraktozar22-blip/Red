@@ -9,16 +9,19 @@ func _ready() -> void:
 	var c := CharacterDB.get_character(d["character"])
 	var m := MapDB.get_map(d["map"])
 	var w := WeaponDB.get_weapon(d["weapon"], 1)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_child(row)
+	var row := GridContainer.new()   # dikey ekran: 2x2
+	row.columns = 2
+	row.add_theme_constant_override("h_separation", 14)
+	row.add_theme_constant_override("v_separation", 14)
+	var rcenter := CenterContainer.new()
+	rcenter.add_child(row)
+	content.add_child(rcenter)
 	row.add_child(_tile(tr("DAILY_CHARACTER"), tr(c.name_key), UiKit.icon_box(UiKit.character_icon(c, 1.4), Vector2(0, 120), Vector2(0, 22)), c.color))
 	row.add_child(_tile(tr("DAILY_WEAPON"), tr(w.name_key) if w else d["weapon"], UiKit.icon_box(UiKit.weapon_icon(w, 1.6), Vector2(0, 120), UiKit.weapon_offset(w)) if w else Control.new(), Color("ffcf4a")))
 	row.add_child(_tile(tr("DAILY_MAP"), tr(m.name_key), _swatch(m), m.accent))
 	var danger := RunState.get_config().get_danger(int(d["danger"]))
 	row.add_child(_tile(tr("DAILY_DANGER"), tr(danger.name_key), UiKit.label(str(d["danger"]), 64, danger.color), danger.color))
-	var start := UiKit.button(tr("DAILY_START"), 30, Vector2(360, 80), Color("2f8f4e"))
+	var start := UiKit.button(tr("DAILY_START"), 32, Vector2(520, 88), Color("2f8f4e"))
 	start.pressed.connect(_start)
 	var center := CenterContainer.new()
 	center.add_child(start)
@@ -32,8 +35,10 @@ func _ready() -> void:
 		content.add_child(UiKit.label(tr("DAILY_EMPTY"), 20, Color("a8a0b0")))
 	for k in keys:
 		var s: Dictionary = scores[k]
-		var line := "%s   %s %d   ·   %s %d   ·   %s %d" % [k, tr("DAILY_SCORE"), int(s["score"]), tr("DAILY_WAVE"), int(s["wave"]), tr("DAILY_KILLS"), int(s["kills"])]
-		content.add_child(UiKit.label(line, 20, Color("ffd84a") if k == d["date"] else Color("e8e0f0")))
+		var line := "%s  %s %d · %s %d · %s %d" % [k, tr("DAILY_SCORE"), int(s["score"]), tr("DAILY_WAVE"), int(s["wave"]), tr("DAILY_KILLS"), int(s["kills"])]
+		var ll := UiKit.label(line, 20, Color("ffd84a") if k == d["date"] else Color("e8e0f0"))
+		ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		content.add_child(ll)
 	info_label.text = tr("DAILY_INFO")
 
 
@@ -46,15 +51,14 @@ func _quests() -> void:
 	head.add_child(t)
 	var now := Time.get_datetime_dict_from_system()
 	head.add_child(UiKit.label(tr("QUEST_RESET").format({"h": maxi(24 - int(now["hour"]), 1)}), 20, Color("a8a0b0"), HORIZONTAL_ALIGNMENT_RIGHT))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var row := VBoxContainer.new()   # dikey ekran: görevler alt alta
+	row.add_theme_constant_override("separation", 10)
 	content.add_child(row)
 	for q: Dictionary in Quests.current():
 		var done: bool = q["done"]
 		var col := Color("4fc06a") if done else Color("e0a040")
 		var p := card(col)
-		p.custom_minimum_size = Vector2(395, 120)
+		p.custom_minimum_size = Vector2(0, 104)
 		var box := VBoxContainer.new()
 		box.add_theme_constant_override("separation", 6)
 		p.add_child(box)
@@ -73,7 +77,7 @@ func _quests() -> void:
 
 func _tile(head: String, name_text: String, icon: Control, col: Color) -> Control:
 	var p := card(col)
-	p.custom_minimum_size = Vector2(270, 230)
+	p.custom_minimum_size = Vector2(318, 216)
 	var box := VBoxContainer.new()
 	p.add_child(box)
 	box.add_child(UiKit.label(head, 18, col.lightened(0.3)))

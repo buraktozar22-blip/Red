@@ -12,16 +12,19 @@ const ICONS := {"workshop": "⚒", "infirmary": "✚", "armory": "▤", "garden"
 
 var _tab := 0
 var _skin_char := "butcher"   ## KIYAFETLER sekmesinde seçili karakter
-var _tab_row: HBoxContainer
+var _tab_row: GridContainer
 var _body: Control
 
 
 func _ready() -> void:
 	build(tr("MARKET_TITLE"))
-	_tab_row = HBoxContainer.new()
-	_tab_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_tab_row.add_theme_constant_override("separation", 12)
-	content.add_child(_tab_row)
+	_tab_row = GridContainer.new()   # dikey ekran: 5 sekme, 3 sütun
+	_tab_row.columns = 3
+	_tab_row.add_theme_constant_override("h_separation", 10)
+	_tab_row.add_theme_constant_override("v_separation", 10)
+	var tcenter := CenterContainer.new()
+	tcenter.add_child(_tab_row)
+	content.add_child(tcenter)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.add_child(center)
@@ -60,7 +63,7 @@ func _rebuild() -> void:
 	for c in _tab_row.get_children():
 		c.queue_free()
 	for i in TABS.size():
-		var b := UiKit.button(tr(TABS[i]), 22, Vector2(224, 58), Color("b8781e") if i == _tab else Color("5a4570"))
+		var b := UiKit.button(tr(TABS[i]), 21, Vector2(212, 58), Color("b8781e") if i == _tab else Color("5a4570"))
 		b.pressed.connect(func() -> void:
 			UiSound.click()
 			_tab = i
@@ -89,7 +92,7 @@ func _grid(cols: int) -> GridContainer:
 # ---------------- Geliştirmeler ----------------
 
 func _upgrades() -> Control:
-	var g := _grid(4)
+	var g := _grid(2)
 	for id in MetaProgress.BUILDINGS:
 		g.add_child(_building(id))
 	return g
@@ -101,7 +104,7 @@ func _building(id: String) -> Control:
 	var cost := MetaProgress.building_cost(id)
 	var col := Color("ffd84a") if lv >= mx else (Color("8fe03a") if lv > 0 else Color("8a7a90"))
 	var p := card(col)
-	p.custom_minimum_size = Vector2(290, 250)
+	p.custom_minimum_size = Vector2(322, 240)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	p.add_child(box)
@@ -135,7 +138,7 @@ func _building(id: String) -> Control:
 # ---------------- Karakterler ----------------
 
 func _characters() -> Control:
-	var g := _grid(5)
+	var g := _grid(3)
 	var any := false
 	for id: String in CharacterDB.IDS:
 		var c := CharacterDB.get_character(id)
@@ -152,7 +155,7 @@ func _char_card(c: CharacterData) -> Control:
 	var owned := CharacterDB.is_unlocked(c)
 	var col := Color("8fe03a") if owned else c.color
 	var p := card(col)
-	p.custom_minimum_size = Vector2(232, 300)
+	p.custom_minimum_size = Vector2(212, 300)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	p.add_child(box)
@@ -194,7 +197,7 @@ func _char_card(c: CharacterData) -> Control:
 # ---------------- Takviyeler ----------------
 
 func _boosts() -> Control:
-	var g := _grid(3)
+	var g := _grid(2)
 	for id: String in MetaProgress.BOOSTS:
 		g.add_child(_boost_card(id))
 	return g
@@ -205,7 +208,7 @@ func _boost_card(id: String) -> Control:
 	var cost := int(MetaProgress.BOOSTS[id])
 	var col := Color("7ad8ff")
 	var p := card(col)
-	p.custom_minimum_size = Vector2(330, 280)
+	p.custom_minimum_size = Vector2(322, 280)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	p.add_child(box)
@@ -231,9 +234,11 @@ func _outfits() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	# karakter seçici (küçük portreler)
-	var chars := HBoxContainer.new()
-	chars.add_theme_constant_override("separation", 6)
-	chars.alignment = BoxContainer.ALIGNMENT_CENTER
+	var chars := GridContainer.new()   # dikey ekran: 13 portre, 7 sütun
+	chars.columns = 7
+	chars.add_theme_constant_override("h_separation", 6)
+	chars.add_theme_constant_override("v_separation", 6)
+	chars.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(chars)
 	for id: String in CharacterDB.IDS:
 		var c := CharacterDB.get_character(id)
@@ -256,7 +261,7 @@ func _outfits() -> Control:
 	var ch := CharacterDB.get_character(_skin_char)
 	var title := UiKit.label(tr(ch.name_key), 26, ch.color.lightened(0.3))
 	v.add_child(title)
-	var g := _grid(6)
+	var g := _grid(3)
 	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(g)
 	var ids: Array = [""]
@@ -273,7 +278,7 @@ func _skin_card(ch: CharacterData, id: String) -> Control:
 	var worn := Cosmetics.equipped(String(ch.id)) == id
 	var col := UiKit.GOLD if worn else (Color("8fe03a") if owned else Color("7a6a88"))
 	var p := card(col)
-	p.custom_minimum_size = Vector2(196, 250)
+	p.custom_minimum_size = Vector2(206, 250)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	p.add_child(box)
@@ -319,20 +324,22 @@ func _store() -> Control:
 	if not Ads.iap_available():
 		var w := UiKit.label(tr("IAP_PLAY_ONLY"), 20, Color("ffb070"))
 		w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		w.custom_minimum_size = Vector2(900, 0)
+		w.custom_minimum_size = Vector2(640, 0)
 		v.add_child(w)
+	# Dikey ekran: Başlangıç Paketi tam genişlik, altında Bilet + Reklamsız yan yana, en altta elmas paketleri (3 sütun)
+	if not Products.owns_starter():
+		var st := _starter_card()
+		st.custom_minimum_size.x = 656
+		v.add_child(st)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 12)
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_child(top)
-	if not Products.owns_starter():
-		top.add_child(_starter_card())
 	top.add_child(_pass_card())
 	if not Ads.ad_free():
 		top.add_child(_no_ads_card())
-	var g := HBoxContainer.new()
-	g.add_theme_constant_override("separation", 12)
-	g.alignment = BoxContainer.ALIGNMENT_CENTER
+	var g := _grid(3)
+	g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(g)
 	var i := 0
 	for id: String in Products.GEMS:
@@ -378,7 +385,7 @@ func _starter_card() -> Control:
 
 func _pass_card() -> Control:
 	var p := card(UiKit.GOLD)
-	p.custom_minimum_size = Vector2(330, 232)
+	p.custom_minimum_size = Vector2(322, 232)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	p.add_child(box)
@@ -398,7 +405,7 @@ func _pass_card() -> Control:
 
 func _no_ads_card() -> Control:
 	var p := card(Color("8fe03a"))
-	p.custom_minimum_size = Vector2(330, 232)
+	p.custom_minimum_size = Vector2(322, 232)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	p.add_child(box)
@@ -413,7 +420,7 @@ func _no_ads_card() -> Control:
 
 func _gem_card(id: String, i: int) -> Control:
 	var p := card(Color("7ad8ff"))
-	p.custom_minimum_size = Vector2(236, 160)
+	p.custom_minimum_size = Vector2(212, 160)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	p.add_child(box)

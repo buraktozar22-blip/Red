@@ -461,120 +461,120 @@ jobs:
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
           mkdir -p build/web/screens
           S=$PWD/build/web/screens
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 90 res://src/tools/gallery.tscn -- --shot=$S/gallery.png@60 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 1300 res://src/game/game.tscn -- --test-wave=8 --god --shot=$S/game.png@1200 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 1300 res://src/game/game.tscn -- --test-wave=8 --god --low-gfx --shot=$S/game_low.png@1200 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 1940 res://src/game/game.tscn -- --god --shot=$S/levelup.png@1920 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 1960 res://src/game/game.tscn -- --god --auto-stats --character=butcher --shot=$S/shop.png@1940 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --shot=$S/characters.png@40 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --shot=$S/menu.png@100 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --open-settings --shot=$S/settings.png@100 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
-            --fixed-fps 60 --quit-after 60 res://src/ui/achievements/achievements_screen.tscn -- --unlocks-tab --shot=$S/unlocks.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
-            --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --shot=$S/menu_portrait.png@100 2>&1 | grep "\[Vlys\]" || true
+            --fixed-fps 60 --quit-after 90 res://src/tools/gallery.tscn -- --shot=$S/gallery.png@60 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 1300 res://src/game/game.tscn -- --test-wave=8 --god --shot=$S/game.png@1200 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 1300 res://src/game/game.tscn -- --test-wave=8 --god --low-gfx --shot=$S/game_low.png@1200 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 1940 res://src/game/game.tscn -- --god --shot=$S/levelup.png@1920 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 1960 res://src/game/game.tscn -- --god --auto-stats --character=butcher --shot=$S/shop.png@1940 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --shot=$S/characters.png@40 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --shot=$S/menu.png@100 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --open-settings --shot=$S/settings.png@100 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 60 res://src/ui/achievements/achievements_screen.tscn -- --unlocks-tab --shot=$S/unlocks.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --shot=$S/menu_landscape.png@100 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --danger-step --shot=$S/danger.png@40 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 1000 res://src/game/game.tscn -- --test-wave=11 --danger=4 --god --shot=$S/night.png@900 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 1300 res://src/game/game.tscn -- --test-wave=9 --danger=8 --god --shot=$S/danger8.png@1250 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 60 res://src/ui/achievements/achievements_screen.tscn -- --shot=$S/achievements.png@40 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 320 res://src/game/game.tscn -- --test-wave=12 --god --boss-now --shot=$S/boss.png@300 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 720 res://src/game/game.tscn -- --test-wave=20 --danger=5 --god --shot=$S/boss2.png@700 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 420 res://src/game/game.tscn -- --test-wave=16 --god --boss-now --shot=$S/boss3.png@400 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 340 res://src/game/game.tscn -- --test-wave=35 --danger=2 --god --boss-now --shot=$S/boss_endless.png@320 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 2500 res://src/game/game.tscn -- --test-wave=3 --auto --god --end-after-wave --character=courier 2>&1 | grep "\[Vlys\] Sıralama" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 60 res://src/ui/meta/leaderboard_screen.tscn -- --shot=$S/rank.png@40 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 200 res://src/ui/meta/leaderboard_screen.tscn -- --rank-tab=season --shot=$S/rank_season.png@180 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 200 res://src/ui/meta/leaderboard_screen.tscn -- --rank-tab=country --shot=$S/rank_country.png@180 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --season-reward=7:240 --shot=$S/season_dialog.png@100 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=0 --shot=$S/market0.png@70 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=1 --shot=$S/market1.png@70 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=2 --shot=$S/market2.png@70 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=3 --shot=$S/market3.png@70 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 90 res://src/ui/meta/shelter_screen.tscn -- --market-tab=4 --iap-test --shot=$S/market4.png@70 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 90 res://src/ui/meta/season_pass_screen.tscn -- --pass-xp=1500 --shot=$S/pass.png@70 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 400 res://src/game/game.tscn -- --test-wave=3 --god --skin=golden_survivor --character=boxer --shot=$S/skin_game.png@380 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 700 res://src/game/game.tscn -- --test-wave=6 --god --character=miner --weapons=cleaver:4,pickaxe:4,dynamite:4,assault_rifle:4,taser:4,hunting_rifle:4 --shot=$S/new_weapons.png@600 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --nick --shot=$S/nick.png@100 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 60 res://src/game/game.tscn -- --chest-screen --god --character=butcher --shot=$S/boss_chest.png@40 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 70 res://src/game/game.tscn -- --chest-screen --full-slots --god --character=butcher --shot=$S/boss_chest_full.png@50 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 70 res://src/game/game.tscn -- --pause-screen --test-t4 --god --character=butcher --shot=$S/pause.png@50 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 150 res://src/game/game.tscn -- --ads --die-now --character=butcher --shot=$S/ad_revive.png@120 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 700 res://src/game/game.tscn -- --ads --ads-accept --ads-autoclose --die-now --character=butcher --shot=$S/ad_reward.png@300 2>&1 | tee ad_revive.log | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 150 res://src/ui/main_menu/main_menu.tscn -- --ads --shot=$S/ad_menu.png@120 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 1100 res://src/game/game.tscn -- --ads --ads-autoclose --test-wave=10 --die-now --character=butcher --shot=$S/ad_end.png@1080 2>&1 | grep "\[Vlys\]" || true
           grep -q "Reklamla canlanıldı" ad_revive.log || { echo "::error::Reklamla canlanma çalışmadı"; exit 1; }
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 520 res://src/game/game.tscn -- --test-wave=8 --god --auto --test-t4 --synergy-test --character=butcher --shot=$S/synergy.png@500 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 1960 res://src/game/game.tscn -- --god --auto-stats --test-t4 --select-slot --character=butcher --shot=$S/shop_t4.png@1940 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 620 res://src/game/game.tscn -- --test-wave=9 --god --new-enemies --map=highway --shot=$S/new_enemies.png@600 2>&1 | grep "\[Vlys\]" || true
           for c in police chemist cultist farmer skater; do
-            xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
               --fixed-fps 60 --quit-after 200 res://src/game/game.tscn -- --test-wave=6 --god --auto --full-rage --character=$c --shot=$S/ult_$c.png@40 2>&1 | grep "\[Vlys\]" || true
           done
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 80 res://src/game/game.tscn -- --tutorial --god --shot=$S/tutorial.png@58 2>&1 | grep "\[Vlys\]" || true
           for scr in daily codex shelter weekly; do
-            xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
               --fixed-fps 60 --quit-after 50 res://src/ui/meta/${scr}_screen.tscn -- --shot=$S/meta_$scr.png@40 2>&1 | grep "\[Vlys\]" || true
           done
           for m in city hospital mall forest highway; do
-            xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
               --fixed-fps 60 --quit-after 260 res://src/game/game.tscn -- --test-wave=4 --god --map=$m --shot=$S/map_$m.png@240 2>&1 | grep "\[Vlys\]" || true
           done
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --map-step --shot=$S/map_select.png@40 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 80 res://src/game/game.tscn -- --test-wave=5 --god --events-test --shot=$S/curse.png@60 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 640 res://src/game/game.tscn -- --test-wave=5 --god --auto --events-test --map=hospital --shot=$S/outage.png@620 2>&1 | grep "\[Vlys\]" || true
-          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 330 res://src/game/game.tscn -- --test-wave=5 --god --auto --events-test --map=forest --shot=$S/events.png@300 2>&1 | grep "\[Vlys\]" || true
           for c in butcher engineer veteran courier medic; do
-            xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
               --fixed-fps 60 --quit-after 360 res://src/game/game.tscn -- --test-wave=6 --god --auto --full-rage --character=$c --shot=$S/ult_$c.png@170 2>&1 | grep "\[Vlys\]" || true
           done
-          # Telefon dik tutulmuş gibi (portre): uyarı görünmeli, karakter devleşmemeli
-          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
-            --fixed-fps 60 --quit-after 400 res://src/game/game.tscn -- --god --shot=$S/portrait.png@300 2>&1 | grep "\[Vlys\]" || true
+          # Yatay pencere (masaüstü tarayıcı / yan tutulmuş telefon): oyun ortada dikey şerit olmalı
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --rendering-driver opengl3 --resolution 1280x720 \
+            --fixed-fps 60 --quit-after 400 res://src/game/game.tscn -- --god --shot=$S/landscape.png@300 2>&1 | grep "\[Vlys\]" || true
           ls -la build/web/screens
 
       - name: GitHub Pages'e yayınla

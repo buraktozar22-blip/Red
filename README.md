@@ -1,7 +1,7 @@
 # Vlys (çalışma adı)
 
 Godot 4.5+ (GDScript) ile Android için 2D arena hayatta kalma / roguelite oyunu.
-Yatay ekran, tek parmakla oynanış, 20 dalga + Sonsuz Mod.
+DİKEY ekran (720x1280 taban), tek elle / tek başparmakla oynanış, 20 dalga + Sonsuz Mod.
 
 ## Aşamalar
 - [x] 1. Proje klasör yapısı ve sahne mimarisi
@@ -18,7 +18,7 @@ Yatay ekran, tek parmakla oynanış, 20 dalga + Sonsuz Mod.
 ## Klasör yapısı
 
 ```
-project.godot              Proje ayarları (yatay ekran, 1280x720 taban, Compatibility renderer, autoload'lar)
+project.godot              Proje ayarları (dikey ekran, 720x1280 taban, Compatibility renderer, autoload'lar)
 icon.svg
 addons/                    AdMob / Billing eklentileri (Aşama 9)
 assets/

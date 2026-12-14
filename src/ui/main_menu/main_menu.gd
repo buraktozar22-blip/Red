@@ -1,9 +1,11 @@
 extends Control
 ## Ana menü (zombi kıyameti teması). Tamamı koddan kurulur:
 ##   MenuBackground (kızıl ay, yıkık şehir, sisten gelen sürü, ay ışığında tüfekli hayatta kalan)
-##   Sağ sütun: TitleLogo ("ROTWAVE" metalik) + [Devam Et] + OYNA + kare kutucuklar
-##   Sol üst: elmas / en iyi dalga göstergeleri
+##   Dikey düzen: üstte elmas / en iyi dalga göstergeleri, ayın önünde TitleLogo ("ROTWAVE"),
+##   altta (başparmak bölgesi) [Devam Et] + OYNA + haftalık + 3x2 kutucuklar, en altta REKLAMLARI KALDIR
 ## Akış: OYNA -> Hayatta Kalan seçimi -> Tehlike Kademesi seçimi -> Başlangıç silahı -> oyun.
+
+const BTN_W := 640.0   ## dikey ekran (720 genişlik) buton genişliği
 
 var _buttons: VBoxContainer
 var _settings_open: bool = false
@@ -30,40 +32,39 @@ func _ready() -> void:
 		pad.add_theme_constant_override("margin_" + side, 18)
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(pad)
-	# Sol: sahne (kahraman + sürü, MenuBackground çizer). Sağ: logo + butonlar sütunu
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pad.add_child(row)
-	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(left)
-	left.add_child(_chips())
+	# Dikey ekran: üstte göstergeler, ayın önünde logo, ortada sahne (kahraman + sürü),
+	# altta başparmak bölgesinde butonlar; en altta REKLAMLARI KALDIR için boşluk
 	var col := VBoxContainer.new()
-	col.custom_minimum_size = Vector2(600, 0)
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 12)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(col)
+	pad.add_child(col)
+	col.add_child(_chips())
+	col.add_child(_spacer(1.0))
 
 	var logo := TitleLogo.new()
-	logo.font_size = 124
+	logo.font_size = 104
 	logo.subtitle = tr("MENU_SUBTITLE")
 	col.add_child(logo)
+	col.add_child(_spacer(2.4))
 
 	_buttons = VBoxContainer.new()
 	_buttons.add_theme_constant_override("separation", 14)
 	_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_buttons.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(_buttons)
+	var bottom_gap := Control.new()   # REKLAMLARI KALDIR butonu + sürüm yazısı için
+	bottom_gap.custom_minimum_size = Vector2(0, 0 if Ads.ad_free() else 96)
+	bottom_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(bottom_gap)
 	if SaveManager.has_run_save():
 		var cb := ApocalypseButton.make(tr("MENU_CONTINUE").to_upper(), ApocalypseButton.Icon.CONTINUE)
-		cb.min_size = Vector2(600, 66)
+		cb.min_size = Vector2(BTN_W, 72)
 		cb.font_px = 26
 		cb.pressed.connect(_on_continue)
 		_buttons.add_child(cb)
 	var play := ApocalypseButton.make(tr("MENU_PLAY").to_upper(), ApocalypseButton.Icon.PLAY, true)
-	play.min_size = Vector2(600, 92)
-	play.font_px = 40
+	play.min_size = Vector2(BTN_W, 104)
+	play.font_px = 44
 	play.pressed.connect(_on_play)
 	_buttons.add_child(play)
 	# Haftalık meydan okuma: herkese aynı kurallar, haftalık sıralama
@@ -72,14 +73,15 @@ func _ready() -> void:
 	for m: StringName in wk["mutators"]:
 		names.append(Weekly.mutator_name(m))
 	var wb := ApocalypseButton.make("%s: %s" % [tr("MENU_WEEKLY").to_upper(), " · ".join(names)], ApocalypseButton.Icon.DAILY)
-	wb.min_size = Vector2(600, 60)
-	wb.font_px = 22
+	wb.min_size = Vector2(BTN_W, 64)
+	wb.font_px = 20
 	wb.pressed.connect(SceneRouter.go_to.bind(GameConst.SCENE_WEEKLY))
 	_buttons.add_child(wb)
 	# kare kutucuklar: günlük, sığınak, kod defteri, başarımlar, ayarlar (+ masaüstünde çıkış)
-	var tiles := HBoxContainer.new()
-	tiles.add_theme_constant_override("separation", 10)
-	tiles.alignment = BoxContainer.ALIGNMENT_CENTER
+	var tiles := GridContainer.new()   # dikey: 3 sütun, 2 satır
+	tiles.columns = 3
+	tiles.add_theme_constant_override("h_separation", 10)
+	tiles.add_theme_constant_override("v_separation", 10)
 	tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_buttons.add_child(tiles)
 	_add_tile(tiles, tr("MENU_T_RANK"), ApocalypseButton.Icon.RANK, SceneRouter.go_to.bind(GameConst.SCENE_LEADERBOARD))
@@ -114,8 +116,17 @@ func _ready() -> void:
 		_open_settings()
 
 
+func _spacer(ratio: float) -> Control:
+	var c := Control.new()
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	c.size_flags_stretch_ratio = ratio
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
 func _add_tile(parent: Container, text_value: String, kind: ApocalypseButton.Icon, action: Callable) -> void:
 	var b := ApocalypseButton.make_tile(text_value, kind)
+	b.min_size = Vector2((BTN_W - 20.0) / 3.0, 92)
 	b.pressed.connect(action)
 	parent.add_child(b)
 

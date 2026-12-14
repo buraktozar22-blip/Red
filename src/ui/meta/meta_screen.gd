@@ -45,16 +45,17 @@ func build(title: String, scroll: bool = true) -> void:
 	else:
 		content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		root.add_child(content)
+	# Dikey ekran: bilgi yazısı tam genişlikte, altında (başparmak bölgesi) Geri + ekranın ek tuşları
+	info_label = UiKit.label("", 19, Color("d8d0e0"), HORIZONTAL_ALIGNMENT_LEFT)
+	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_label.custom_minimum_size = Vector2(100, 0)
+	root.add_child(info_label)
 	bar = HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 16)
 	root.add_child(bar)
-	var back := UiKit.button(tr("BTN_BACK"), 26, Vector2(200, 68))
+	var back := UiKit.button(tr("BTN_BACK"), 26, Vector2(220, 76))
 	back.pressed.connect(_on_back)
 	bar.add_child(back)
-	info_label = UiKit.label("", 20, Color("d8d0e0"), HORIZONTAL_ALIGNMENT_LEFT)
-	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(info_label)
 
 
 func refresh_gems() -> void:

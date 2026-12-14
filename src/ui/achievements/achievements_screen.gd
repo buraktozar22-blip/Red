@@ -31,14 +31,15 @@ func _ready() -> void:
 	root.add_theme_constant_override("separation", 10)
 	pad.add_child(root)
 
+	# Dikey ekran: başlık, altında iki sekme tam genişlikte
+	_title = UiKit.label("", 36, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	root.add_child(_title)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 12)
 	root.add_child(top)
-	_title = UiKit.label("", 36, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(_title)
 	for i in 2:
-		var tb := UiKit.button(tr("TAB_ACHIEVEMENTS" if i == 0 else "TAB_UNLOCKS"), 24, Vector2(230, 60))
+		var tb := UiKit.button(tr("TAB_ACHIEVEMENTS" if i == 0 else "TAB_UNLOCKS"), 24, Vector2(0, 64))
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tb.pressed.connect(_set_tab.bind(i))
 		top.add_child(tb)
 		_tab_buttons.append(tb)
@@ -50,7 +51,7 @@ func _ready() -> void:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(content)
 	_list = GridContainer.new()
-	_list.columns = 2
+	_list.columns = 1
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("h_separation", 12)
 	_list.add_theme_constant_override("v_separation", 10)
@@ -65,13 +66,12 @@ func _ready() -> void:
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 16)
 	root.add_child(bar)
-	var back := UiKit.button(tr("BTN_BACK"), 26, Vector2(200, 68))
+	var back := UiKit.button(tr("BTN_BACK"), 26, Vector2(220, 76))
 	back.pressed.connect(_on_back)
 	bar.add_child(back)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(spacer)
-	_test_button = UiKit.button("", 20, Vector2(380, 68), Color("5a4a70"))
+	_test_button = UiKit.button("", 18, Vector2(0, 76), Color("5a4a70"))
+	_test_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_test_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_test_button.pressed.connect(_on_test_toggle)
 	bar.add_child(_test_button)
 	_refresh()
@@ -173,7 +173,7 @@ func _build_unlocks() -> void:
 		var a := Achievements.requirement_for("character", id)
 		chars.append({"node": UiKit.character_icon(c, 1.3), "offset": Vector2(0, 8), "name": tr(c.name_key),
 			"open": CharacterDB.is_unlocked(c), "how": tr(a.name_key) if a else ""})
-	_section(tr("UNLOCKS_CHARACTERS"), chars, 5)
+	_section(tr("UNLOCKS_CHARACTERS"), chars, 4)
 	# Silahlar (her aile, Tier I simgesi)
 	var weapons: Array = []
 	for f in WeaponDB.FAMILIES:
@@ -183,7 +183,7 @@ func _build_unlocks() -> void:
 		var a := Achievements.requirement_for("weapon", f)
 		weapons.append({"node": UiKit.weapon_icon(d, 0.9), "offset": UiKit.weapon_offset(d) * 0.5, "name": tr(d.name_key),
 			"open": Achievements.is_weapon_unlocked(f), "how": tr(a.name_key) if a else ""})
-	_section(tr("UNLOCKS_WEAPONS"), weapons, 7)
+	_section(tr("UNLOCKS_WEAPONS"), weapons, 4)
 	# Ödül eşyaları
 	var items: Array = []
 	for a in Achievements.all():
@@ -192,7 +192,7 @@ func _build_unlocks() -> void:
 			if it:
 				items.append({"node": UiKit.item_icon(it, 0.8), "offset": Vector2.ZERO, "name": tr(it.name_key),
 					"open": Achievements.is_item_unlocked(it_id), "how": tr(a.name_key)})
-	_section(tr("UNLOCKS_ITEMS"), items, 7)
+	_section(tr("UNLOCKS_ITEMS"), items, 4)
 	# Tehlike kademeleri
 	var dangers: Array = []
 	var cfg := RunState.get_config()
@@ -207,9 +207,10 @@ func _build_unlocks() -> void:
 			var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 			badge.draw_string_outline(font, Vector2(-w * 0.5, 11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 6, UiKit.OUTLINE)
 			badge.draw_string(font, Vector2(-w * 0.5, 11), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE))
-		dangers.append({"node": badge, "offset": Vector2.ZERO, "name": tr(d.name_key).get_slice("·", 1).strip_edges(),
+		var nk: Variant = d.get("name_key")   # (bazı yüklemelerde özellik okunamıyordu: güvenli erişim)
+		dangers.append({"node": badge, "offset": Vector2.ZERO, "name": tr(String(nk)).get_slice("·", 1).strip_edges() if nk != null else str(i),
 			"open": RunState.is_danger_unlocked(i), "how": tr("DANGER_LOCKED").format({"n": i - 1}) if i > 0 else ""})
-	_section(tr("UNLOCKS_DANGER"), dangers, 9)
+	_section(tr("UNLOCKS_DANGER"), dangers, 5)
 
 
 func _section(title: String, entries: Array, columns: int) -> void:
@@ -228,13 +229,13 @@ func _section(title: String, entries: Array, columns: int) -> void:
 	grid.add_theme_constant_override("v_separation", 8)
 	_unlocks.add_child(grid)
 	for e in entries:
-		grid.add_child(_unlock_tile(e))
+		grid.add_child(_unlock_tile(e, columns))
 
 
-func _unlock_tile(e: Dictionary) -> Control:
+func _unlock_tile(e: Dictionary, columns_hint: int = 4) -> Control:
 	var open: bool = e["open"]
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(160, 150)
+	panel.custom_minimum_size = Vector2(158 if columns_hint <= 4 else 126, 150)
 	panel.add_theme_stylebox_override("panel", UiKit.card_style(Color("6e9a3a") if open else Color("4a4252"), 0.04 if open else 0.0, 3))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)

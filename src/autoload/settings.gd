@@ -192,10 +192,10 @@ func _update_fps_label() -> void:
 		_fps_label = Label.new()
 		_fps_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		_fps_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_fps_label.offset_left = -260
-		_fps_label.offset_right = -108   # duraklat tuşu 96 px + boşluk
-		_fps_label.offset_top = 4
-		_fps_label.offset_bottom = 40
+		_fps_label.offset_left = -160
+		_fps_label.offset_right = -4     # dikey ekran: duraklat tuşunun (96 px) hemen altında
+		_fps_label.offset_top = 100
+		_fps_label.offset_bottom = 136
 		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_fps_label.add_theme_font_size_override("font_size", 26)
 		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
