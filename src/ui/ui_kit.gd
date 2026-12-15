@@ -58,6 +58,9 @@ static func icon_box(node: Node2D, min_size: Vector2, offset := Vector2.ZERO) ->
 
 
 static func weapon_icon(data: WeaponData, s: float = 1.4) -> Node2D:
+	var art := WeaponArt.sprite(data.family, 74.0 * s)   # çizim varsa (tools/weapon_art)
+	if art:
+		return art
 	var w := Weapon.new()
 	w.setup(data, null)
 	w.z_index = 0
@@ -68,6 +71,8 @@ static func weapon_icon(data: WeaponData, s: float = 1.4) -> Node2D:
 
 ## Halkadaki gibi çizilen silah ikonunun yatay ortalama kaydırması
 static func weapon_offset(data: WeaponData) -> Vector2:
+	if WeaponArt.ui(data.family):
+		return Vector2.ZERO
 	return Vector2(-18.0 if data.is_melee() or data.style == WeaponData.Style.SHOT else -10.0, 0)
 
 

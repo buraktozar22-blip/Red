@@ -1,0 +1,48 @@
+# OTOMATİK ÜRETİLDİ: tools/weapon_art/gen.js — elle düzenleme
+class_name WeaponArtData
+extends RefCounted
+
+## Çizimin viewBox'ı (-4,-10, 248x104); tutma noktası x (y=47)
+const VIEW := Rect2(-4, -10, 248, 104)
+const GRIP := {
+	"assault_rifle": 68,
+	"pistol": 64,
+	"shotgun": 70,
+	"katana": 40,
+	"machete": 40,
+	"spiked_bat": 24,
+	"axe": 26,
+	"flamethrower": 78,
+	"cleaver": 44,
+	"bat": 24,
+	"knife": 60,
+	"sword": 30,
+	"hammer": 28,
+	"spear": 70,
+	"scythe": 66,
+	"whip": 30,
+	"smg": 66,
+	"sniper": 64,
+	"hunting_rifle": 66,
+	"revolver": 52,
+	"rocket": 89,
+	"bow": 120,
+	"crossbow": 44,
+	"chainsaw": 45,
+	"dart": 70,
+	"drill": 58,
+	"nailgun": 54,
+	"molotov": 122,
+	"wrench": 60,
+	"pitchfork": 70,
+	"skateboard": 120,
+	"ritual_dagger": 50,
+	"pickaxe": 29,
+	"brass_knuckles": 122,
+	"grenade_launcher": 64,
+	"slingshot": 110,
+	"syringe_gun": 66,
+	"taser": 68,
+	"acid_sprayer": 84,
+	"dynamite": 125,
+}

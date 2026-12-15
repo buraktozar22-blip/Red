@@ -8,6 +8,7 @@ extends Node2D
 const PROJECTILE_SCENE := preload("res://src/weapons/projectile.tscn")
 const RETARGET_INTERVAL := 0.12
 const OUTLINE := Color("2b1d2e")
+const ART_SCALE := 1.3   ## çizimler eski kutu çizimlerden biraz büyük görünsün
 
 var data: WeaponData
 var player: Player
@@ -26,6 +27,7 @@ var _flash_rot: float = 0.0
 
 
 func setup(p_data: WeaponData, p_player: Player) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # çizim küçültülürken titremesin
 	data = p_data
 	player = p_player
 	_cooldown = randf_range(0.0, 0.3)   # hepsi aynı anda ateşlemesin
@@ -360,6 +362,13 @@ func _muzzle_length() -> float:
 
 func _draw() -> void:
 	if data == null:
+		return
+	var art := WeaponArt.hand(data.family)
+	if art:   # çizim: tutma noktası orijinde, namlu ucu _muzzle_length kadar ileride
+		var grip := float(WeaponArtData.GRIP.get(String(data.family), 60))
+		var v := WeaponArtData.VIEW
+		var k := _muzzle_length() / maxf(40.0, 238.0 - grip) * ART_SCALE
+		draw_texture_rect(art, Rect2((v.position.x - grip) * k, (v.position.y - 47.0) * k, v.size.x * k, v.size.y * k), false)
 		return
 	var tier := data.get_tier_color()
 	var metal := Color("d7dde6")
