@@ -55,6 +55,141 @@ func _ready() -> void:
 	_build_boss_ui()
 	Events.boss_spawned.connect(_on_boss_spawned)
 	_build_actions()
+	_restyle()
+
+
+# ---------------- Görünüm (taslak: portre, bölmeli can, metal butonlar) ----------------
+
+var _lvl_badge: Label
+
+func _restyle() -> void:
+	var root := get_node("SafeArea/Root") as Control
+	var tl := get_node("SafeArea/Root/TopLeft") as Control
+	tl.offset_left = 104.0
+	tl.offset_top = 4.0
+	tl.offset_right = 104.0 + 272.0
+	tl.add_theme_constant_override("separation", 6)
+	# portre (karakter) + seviye rozeti
+	var ring := Panel.new()
+	var rsb := StyleBoxFlat.new()
+	rsb.bg_color = Color("2a2018")
+	rsb.set_corner_radius_all(46)
+	rsb.border_color = Color("c81e2b")
+	rsb.set_border_width_all(4)
+	rsb.shadow_color = Color(0, 0, 0, 0.6)
+	rsb.shadow_size = 6
+	ring.add_theme_stylebox_override("panel", rsb)
+	ring.position = Vector2(4, 0)
+	ring.size = Vector2(92, 92)
+	ring.clip_contents = true
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(ring)
+	var ch := RunState.get_character()
+	if ch:
+		var icon := UiKit.character_icon(ch, 1.5)
+		icon.position = Vector2(46, 70)
+		ring.add_child(icon)
+	_lvl_badge = UiKit.label("1", 20, Color("1a1206"))
+	_lvl_badge.add_theme_font_override("font", UiFonts.TITLE)
+	_lvl_badge.add_theme_constant_override("outline_size", 0)
+	var bsb := StyleBoxFlat.new()
+	bsb.bg_color = Color("f2b51e")
+	bsb.set_corner_radius_all(8)
+	bsb.border_color = Color("0b0c0e")
+	bsb.set_border_width_all(3)
+	bsb.content_margin_left = 8
+	bsb.content_margin_right = 8
+	_lvl_badge.add_theme_stylebox_override("normal", bsb)
+	_lvl_badge.position = Vector2(60, 68)
+	_lvl_badge.custom_minimum_size = Vector2(44, 0)
+	root.add_child(_lvl_badge)
+	level_label.visible = false
+	# can çubuğu: koyu yuva, kırmızı dolgu, bölmeler
+	var hbg := StyleBoxFlat.new()
+	hbg.bg_color = Color("140608")
+	hbg.set_corner_radius_all(9)
+	hbg.border_color = Color("0b0c0e")
+	hbg.set_border_width_all(3)
+	var hfill := StyleBoxFlat.new()
+	hfill.bg_color = Color("d42a2a")
+	hfill.set_corner_radius_all(7)
+	hfill.border_color = Color(0, 0, 0, 0)
+	hfill.set_border_width_all(3)
+	hp_bar.add_theme_stylebox_override("background", hbg)
+	hp_bar.add_theme_stylebox_override("fill", hfill)
+	hp_bar.custom_minimum_size = Vector2(272, 40)
+	var seg := Control.new()
+	seg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	seg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	seg.draw.connect(func() -> void:
+		seg.draw_rect(Rect2(4, 4, seg.size.x - 8, (seg.size.y - 8) * 0.4), Color(1, 1, 1, 0.12))
+		var x := 30.0
+		while x < seg.size.x - 6:
+			seg.draw_line(Vector2(x, 4), Vector2(x, seg.size.y - 4), Color(0, 0, 0, 0.4), 2.0)
+			x += 30.0)
+	hp_bar.add_child(seg)
+	hp_bar.move_child(seg, 0)
+	hp_label.add_theme_font_override("font", UiFonts.TITLE)
+	hp_label.add_theme_font_size_override("font_size", 24)
+	hp_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	hp_label.add_theme_constant_override("outline_size", 7)
+	hp_bar.move_child(hp_label, hp_bar.get_child_count() - 1)
+	# XP: ince yeşil çizgi
+	var xbg := hbg.duplicate() as StyleBoxFlat
+	xbg.bg_color = Color("06100a")
+	xbg.set_border_width_all(2)
+	xbg.set_corner_radius_all(7)
+	var xfill := StyleBoxFlat.new()
+	xfill.bg_color = Color("7ad04a")
+	xfill.set_corner_radius_all(6)
+	xp_bar.add_theme_stylebox_override("background", xbg)
+	xp_bar.add_theme_stylebox_override("fill", xfill)
+	xp_bar.custom_minimum_size = Vector2(220, 14)
+	# malzeme: elmas simgesi + kalın rakam
+	var mrow := get_node("SafeArea/Root/TopLeft/MaterialsRow") as HBoxContainer
+	(mrow.get_node("MaterialIcon") as CanvasItem).visible = false
+	var mi := UiKit.icon("material", 34)
+	mrow.add_child(mi)
+	mrow.move_child(mi, 0)
+	materials_label.add_theme_font_override("font", UiFonts.TITLE)
+	materials_label.add_theme_font_size_override("font_size", 30)
+	materials_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	bank_label.add_theme_font_override("font", UiFonts.TITLE)
+	# dalga hapı + büyük sayaç
+	var wsb := StyleBoxFlat.new()
+	wsb.bg_color = Color(0, 0, 0, 0.7)
+	wsb.set_corner_radius_all(8)
+	wsb.border_color = Color("0b0c0e")
+	wsb.set_border_width_all(2)
+	wsb.content_margin_left = 12
+	wsb.content_margin_right = 12
+	wave_label.add_theme_stylebox_override("normal", wsb)
+	wave_label.add_theme_font_override("font", UiFonts.STENCIL)
+	wave_label.add_theme_font_size_override("font_size", 22)
+	wave_label.add_theme_color_override("font_color", Color("ffc83d"))
+	wave_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	timer_label.add_theme_font_override("font", UiFonts.TITLE)
+	timer_label.add_theme_font_size_override("font_size", 64)
+	timer_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	timer_label.add_theme_constant_override("outline_size", 10)
+	_danger_label.add_theme_color_override("font_color", Color("ff8a5a"))
+	_danger_label.add_theme_font_size_override("font_size", 18)
+	# duraklat: koyu metal buton
+	pause_button.add_theme_stylebox_override("normal", UiKit.btn_style(Color("3b3f47")))
+	pause_button.add_theme_stylebox_override("hover", UiKit.btn_style(Color("454a53")))
+	pause_button.add_theme_stylebox_override("pressed", UiKit.btn_style(Color("2f3238"), true))
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		pause_button.add_theme_color_override(k, Color.WHITE)
+	# sinerji listesi: yarı saydam kutuda
+	var ssb := StyleBoxFlat.new()
+	ssb.bg_color = Color(0, 0, 0, 0.5)
+	ssb.set_corner_radius_all(10)
+	ssb.content_margin_left = 10
+	ssb.content_margin_right = 10
+	ssb.content_margin_top = 4
+	ssb.content_margin_bottom = 4
+	_syn_label.add_theme_stylebox_override("normal", ssb)
+	_syn_label.add_theme_font_size_override("font_size", 17)
 
 
 # ---------------- Ulti / Kaçış / Kombo ----------------
@@ -67,11 +202,13 @@ func _build_actions() -> void:
 	# Dikey ekran: sağ başparmak bölgesi (alt sağ), sistem hareket çubuğundan biraz yukarıda
 	ult_button = ActionButton.new(tr("HUD_ULT"), Color("ff6a3a"), 140.0)
 	ult_button.ready_glow = true
+	ult_button.icon_tex = load("res://assets/ui/icons/bolt.png")
 	ult_button.position = Vector2(-172, -212)
 	ult_button.set_fill(0.0)
 	ult_button.pressed.connect(ultimate_pressed.emit)
 	_action_box.add_child(ult_button)
 	dash_button = ActionButton.new(tr("HUD_DASH"), Color("6ad0ff"), 104.0)
+	dash_button.icon_tex = load("res://assets/ui/icons/dash.png")
 	dash_button.position = Vector2(-300, -150)
 	dash_button.pressed.connect(dash_pressed.emit)
 	_action_box.add_child(dash_button)
@@ -115,6 +252,7 @@ func _refresh_synergies() -> void:
 		any_active = any_active or done
 		lines.append("%s%s %d/%d" % ["★ " if done else "", tr(Synergy.name_key(id)), n, Synergy.NEED])
 	_syn_label.text = "\n".join(lines)
+	_syn_label.visible = not lines.is_empty()
 	_syn_label.add_theme_color_override("font_color", Color("ffd84a") if any_active else Color("d8d0e0"))
 
 
@@ -320,6 +458,8 @@ func _on_xp_changed(current: float, required: float, level: int) -> void:
 	xp_bar.max_value = required
 	xp_bar.value = current
 	level_label.text = tr("HUD_LEVEL").format({"n": level})
+	if _lvl_badge:
+		_lvl_badge.text = str(level)
 
 
 func _on_materials_changed(amount: int) -> void:
@@ -359,4 +499,6 @@ func _on_timer_changed(time_left: float) -> void:
 func _refresh_texts() -> void:
 	wave_label.text = tr("HUD_WAVE_ENDLESS" if RunState.endless else "HUD_WAVE").format({"n": _wave, "m": RunState.get_config().total_waves})
 	level_label.text = tr("HUD_LEVEL").format({"n": RunState.level})
+	if _lvl_badge:
+		_lvl_badge.text = str(RunState.level)
 	_refresh_danger()

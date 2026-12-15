@@ -105,6 +105,13 @@
   uzun kenarda 1210 dünya pikseli gösterir. HUD: can/XP sol üst, dalga/süre sağ üst, FPS duraklatın altında, ULTI/DASH sağ alt.
   Tüm ekranlar dikey düzende (kartlar 2 sütun, alt çubukta Geri/İleri başparmak bölgesinde). CI ekran görüntüleri 720x1560
   (+ landscape.png / menu_landscape.png yatay kontrol). KALAN (onay bekliyor): 4) oynanabilir reklam + tanıtım videoları dikey oynanışla.
+- Bitti (Aralık 2026): yeni görsel arayüz (kullanıcı onaylı taslaklar, scratchpad mock/m.html): 40 silah çizimi SVG -> PNG
+  (tools/weapon_art: art.js + extra.js silahlar, icons.js arayüz/özellik ikonları; `node tools/weapon_art/gen.js` ->
+  assets/weapons/ui|hand, assets/ui/icons, src/weapons/weapon_art_data.gd tutma noktaları; elde silah Weapon._draw çizimi kullanır,
+  hand/*.import mipmap'li). UiKit metal stil (btn_style 3B buton, add_shine, glow kartlar, icon/icon_label/badge/weapon_rows).
+  Özellik seçimi tam genişlik kartlar (ikon + "Mevcut: a → b"), mağaza kartları (resim alanı + simgeli satırlar + malzeme fiyat),
+  başlangıç silahı vitrini + 3 sütun ızgara (test: --weapon-step), HUD (portre + seviye rozeti, bölmeli can, dalga hapı, ULTİ/KAÇ
+  halkalı simgeli), ana menü (profil çubuğu, yan rozetler, haftalık şerit, portreli OYNA, alt sekme çubuğu).
 - HATIRLAT: hesap açılınca ve para kazanmaya başlayınca docs/YAYIN_VE_VERGI.md listesini (W-8BEN, 20/B istisnası, ödeme bekletme,
   imza anahtarı yedeği) kullanıcıya madde madde hatırlat. Kullanıcı açıkça istedi.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
