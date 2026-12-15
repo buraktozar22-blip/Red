@@ -453,6 +453,25 @@ func _apply_test_args() -> void:
 				pause_menu.open()
 				pause_menu._slots.selected = 0
 				pause_menu._slots.refresh()).call_deferred()
+		elif arg == "--shop-screen":   # CI ekran görüntüsü: dolu silah yerleri + uzun eşya listesi + Tier IV kartlar
+			RunState.wave = maxi(RunState.wave, 22)
+			RunState.materials = 1500
+			var fams2 := WeaponDB.families_for(RunState.get_character())
+			while RunState.weapons.size() < RunState.max_weapon_slots() and not fams2.is_empty():
+				RunState.add_weapon(fams2[RunState.weapons.size() % fams2.size()], 3)
+			var n_items := 0
+			for it in ItemDB.all():
+				if n_items >= 22:
+					break
+				RunState.add_item(String(it.id))
+				n_items += 1
+			var offers := ShopLogic.refill([])
+			for o in offers:
+				if o["type"] == "weapon":
+					o["tier"] = 4
+			RunState.shop_offers = offers
+			RunState.shop_wave = RunState.wave
+			(func() -> void: shop.open()).call_deferred()
 		elif arg == "--chest-screen":   # CI ekran görüntüsü: Boss Sandığı seçim ekranı
 			RunState.boss_chests = 1
 			RunState.wave = maxi(RunState.wave, 12)

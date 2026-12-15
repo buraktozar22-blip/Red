@@ -91,8 +91,11 @@ func _build() -> void:
 	_slots.changed.connect(_refresh_all)
 	root.add_child(_slots)
 
-	_items_label = UiKit.label("", 17, Color("e8e0f0"), HORIZONTAL_ALIGNMENT_LEFT)
+	_items_label = UiKit.label("", 15, Color("e8e0f0"), HORIZONTAL_ALIGNMENT_LEFT)
 	_items_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_items_label.max_lines_visible = 2   # uzun eşya listesi kartların yerini yemesin
+	_items_label.custom_minimum_size.y = 44
+	_items_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	root.add_child(_items_label)
 
 	# --- Alt çubuk: başparmak bölgesi ---
@@ -270,11 +273,16 @@ func _make_card(offer: Dictionary) -> Control:
 		if owned > 0:
 			notes.append(tr("SHOP_OWNED").format({"n": owned}))
 
+	# Sıkışık ekran (çok satırlı Tier IV kartları + dolu silah şeridi): resim alanı ve yazılar küçülür,
+	# fiyat butonu silah şeridinin altında kalmasın.
+	var tight := h < 600.0
 	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS   # kart üstünden sürükleyince kaydırma çalışsın
 	panel.custom_minimum_size = Vector2(_card_width(), h)
 	panel.add_theme_stylebox_override("panel", _card_sb(border))
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
+	box.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_theme_constant_override("separation", 4 if tight else 6)
 	panel.add_child(box)
 	# --- resim alanı: nadirlik renginde parlayan koyu sahne + rozetler ---
 	var head := PanelContainer.new()
@@ -284,9 +292,11 @@ func _make_card(offer: Dictionary) -> Control:
 	hsb.border_color = Color(border, 0.35)
 	hsb.border_width_bottom = 3
 	head.add_theme_stylebox_override("panel", hsb)
-	head.custom_minimum_size = Vector2(0, clampf(h * 0.34, 110.0, 180.0))
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	head.custom_minimum_size = Vector2(0, clampf(h * 0.22, 76.0, 110.0) if tight else clampf(h * 0.34, 110.0, 180.0))
 	box.add_child(head)
 	art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.add_child(art)
 	var top := HBoxContainer.new()
 	top.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -299,19 +309,19 @@ func _make_card(offer: Dictionary) -> Control:
 	var kind := UiKit.label(tr("SHOP_WEAPON" if is_weapon else "SHOP_ITEM").to_upper(), 14, Color("d8d8d8"))
 	top.add_child(kind)
 	# --- ad + özellikler ---
-	var name_label := UiKit.label(name_text, 26, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
+	var name_label := UiKit.label(name_text, 22 if tight else 26, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
 	name_label.add_theme_font_override("font", UiFonts.STENCIL)
 	name_label.clip_text = true
 	box.add_child(name_label)
-	var rb := UiKit.rows_box(rows, 18)
+	var rb := UiKit.rows_box(rows, 16 if tight else 18)
 	rb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(rb)
 	for n in notes:
-		var nl := UiKit.label(n, 15, Color("ffb48a"), HORIZONTAL_ALIGNMENT_LEFT)
+		var nl := UiKit.label(n, 13 if tight else 15, Color("ffb48a"), HORIZONTAL_ALIGNMENT_LEFT)
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(nl)
 	# --- fiyat butonu (malzeme simgeli) ---
-	var buy := UiKit.button("", 28, Vector2(0, 66), Color("3f9a34"))
+	var buy := UiKit.button("", 28, Vector2(0, 56 if tight else 66), Color("3f9a34"))
 	var pr := UiKit.icon_label("material", str(int(offer["price"])), 30, Color.WHITE if can_buy else Color(1, 1, 1, 0.45), 34)
 	(pr.get_child(1) as Label).add_theme_font_override("font", UiFonts.STENCIL)
 	pr.alignment = BoxContainer.ALIGNMENT_CENTER

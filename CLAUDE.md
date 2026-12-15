@@ -114,4 +114,5 @@
   halkalı simgeli), ana menü (profil çubuğu, yan rozetler, haftalık şerit, portreli OYNA, alt sekme çubuğu).
 - HATIRLAT: hesap açılınca ve para kazanmaya başlayınca docs/YAYIN_VE_VERGI.md listesini (W-8BEN, 20/B istisnası, ödeme bekletme,
   imza anahtarı yedeği) kullanıcıya madde madde hatırlat. Kullanıcı açıkça istedi.
+- Mağaza sıkışık düzen (2 satır kart + dolu silah şeridi: küçük resim/yazı, eşya listesi 2 satır, kart üstünden kaydırma). Test: --shop-screen.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
