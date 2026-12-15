@@ -28,6 +28,7 @@ func build(title: String, scroll: bool = true) -> void:
 	var top := HBoxContainer.new()
 	root.add_child(top)
 	title_label = UiKit.label(title, 38, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	title_label.add_theme_font_override("font", UiFonts.STENCIL)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title_label)
 	var gem := UiKit.label(tr("GEMS").format({"n": MetaProgress.gems()}), 28, Color("7ad8ff"), HORIZONTAL_ALIGNMENT_RIGHT)

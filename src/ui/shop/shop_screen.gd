@@ -39,7 +39,7 @@ var _last_scroll_h: float = 0.0
 
 func _build() -> void:
 	var dim := ColorRect.new()
-	dim.color = Color(0.105, 0.078, 0.149, 0.96)
+	dim.color = Color(0.075, 0.08, 0.09, 0.97)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
@@ -60,7 +60,8 @@ func _build() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	root.add_child(top)
-	_title = UiKit.label("", 36, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	_title = UiKit.label("", 40, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
+	_title.add_theme_font_override("font", UiFonts.STENCIL)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_title)
 	_materials = UiKit.label("", 30, Color("9bf06b"))
@@ -229,62 +230,120 @@ func _card_height() -> float:
 func _make_card(offer: Dictionary) -> Control:
 	var is_weapon: bool = offer["type"] == "weapon"
 	var border: Color
-	var head: String
+	var tag: String         ## sol üst rozet (TIER II / NADİR)
 	var name_text: String
-	var desc: String
-	var icon: Control
+	var art: Control
+	var rows: Array = []
+	var notes: PackedStringArray = []
 	var can_buy := RunState.materials >= int(offer["price"])
+	var h := _card_height()
 	if is_weapon:
 		var data := WeaponDB.get_weapon(offer["family"], int(offer["tier"]))
 		border = data.get_tier_color()
-		head = "%s · %s %s" % [tr("SHOP_WEAPON"), tr("SHOP_TIER"), GameConst.TIER_NUMERALS[data.tier - 1]]
+		tag = "TIER " + GameConst.TIER_NUMERALS[data.tier - 1]
 		name_text = tr(data.name_key)
-		desc = UiKit.weapon_desc(data)
-		icon = UiKit.icon_box(UiKit.weapon_icon(data, 1.5), Vector2(0, 76), UiKit.weapon_offset(data))
-		desc += _synergy_text(Synergy.sets_for_weapon(String(offer["family"])))
+		var tex := WeaponArt.ui(data.family)
+		art = WeaponArt.rect(data.family, Vector2(0, 0)) if tex else UiKit.icon_box(UiKit.weapon_icon(data, 1.5), Vector2(0, 76), UiKit.weapon_offset(data))
+		rows = UiKit.weapon_rows(data)
+		if WeaponDB.is_signature(String(data.family)):
+			notes.append("★ " + tr("WEAPON_SIGNATURE").format({"n": int(WeaponDB.SIGNATURE_BONUS)}))
+		for id in Synergy.sets_for_weapon(String(offer["family"])):
+			notes.append("★ %s %d/%d" % [tr(Synergy.name_key(id)), Synergy.count(id), Synergy.NEED])
 		if not ShopLogic.can_take_weapon(offer["family"], int(offer["tier"])):
 			can_buy = false
-			desc += "\n" + tr("SHOP_NO_SLOT")
+			notes.append(tr("SHOP_NO_SLOT"))
 	else:
 		var item := ItemDB.get_item(offer["id"])
 		border = GameConst.RARITY_COLORS[int(item.rarity)]
-		head = "%s · %s" % [tr("SHOP_ITEM"), tr(GameConst.RARITY_KEYS[int(item.rarity)])]
-		name_text = tr(item.name_key)
-		desc = ItemDB.describe(item)
+		tag = tr(GameConst.RARITY_KEYS[int(item.rarity)]).to_upper()
 		if "cursed" in item.tags:
 			border = Color("9a3aff")
-			head = "%s · %s" % [tr("SHOP_ITEM"), tr("RARITY_CURSED")]
-		desc += _synergy_text(Synergy.sets_for_item(String(item.id)))
+			tag = tr("RARITY_CURSED").to_upper()
+		name_text = tr(item.name_key)
+		art = UiKit.icon_box(UiKit.item_icon(item, 1.3), Vector2(0, 0))
+		for line in ItemDB.describe(item).split("\n"):
+			if line.strip_edges() != "":
+				rows.append([_item_row_icon(line), line])
+		for id in Synergy.sets_for_item(String(item.id)):
+			notes.append("★ %s %d/%d" % [tr(Synergy.name_key(id)), Synergy.count(id), Synergy.NEED])
 		var owned := int(RunState.items.get(String(item.id), 0))
 		if owned > 0:
-			desc += "\n" + tr("SHOP_OWNED").format({"n": owned})
-		icon = UiKit.icon_box(UiKit.item_icon(item, 1.0), Vector2(0, 76))
+			notes.append(tr("SHOP_OWNED").format({"n": owned}))
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(_card_width(), _card_height())
-	panel.add_theme_stylebox_override("panel", UiKit.card_style(border, 0.0))
+	panel.custom_minimum_size = Vector2(_card_width(), h)
+	panel.add_theme_stylebox_override("panel", _card_sb(border))
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
+	box.add_theme_constant_override("separation", 6)
 	panel.add_child(box)
-	box.add_child(UiKit.label(head, 17, border.lightened(0.3)))
-	var name_label := UiKit.label(name_text, 26)
+	# --- resim alanı: nadirlik renginde parlayan koyu sahne + rozetler ---
+	var head := PanelContainer.new()
+	var hsb := StyleBoxFlat.new()
+	hsb.bg_color = Color("17191d").lerp(border, 0.2)
+	hsb.set_corner_radius_all(12)
+	hsb.border_color = Color(border, 0.35)
+	hsb.border_width_bottom = 3
+	head.add_theme_stylebox_override("panel", hsb)
+	head.custom_minimum_size = Vector2(0, clampf(h * 0.34, 110.0, 180.0))
+	box.add_child(head)
+	art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	head.add_child(art)
+	var top := HBoxContainer.new()
+	top.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(top)
+	top.add_child(UiKit.badge(tag, border.lightened(0.1)))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(sp)
+	var kind := UiKit.label(tr("SHOP_WEAPON" if is_weapon else "SHOP_ITEM").to_upper(), 14, Color("d8d8d8"))
+	top.add_child(kind)
+	# --- ad + özellikler ---
+	var name_label := UiKit.label(name_text, 26, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
+	name_label.add_theme_font_override("font", UiFonts.STENCIL)
 	name_label.clip_text = true
 	box.add_child(name_label)
-	box.add_child(icon)
-	var desc_label := UiKit.label(desc, 16, Color("e8e0f0"))
-	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(desc_label)
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	box.add_child(row)
-	var buy := UiKit.button(tr("SHOP_BUY").format({"c": int(offer["price"])}), 22, Vector2(0, 56), Color("2f8f4e"))
-	buy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var rb := UiKit.rows_box(rows, 18)
+	rb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(rb)
+	for n in notes:
+		var nl := UiKit.label(n, 15, Color("ffb48a"), HORIZONTAL_ALIGNMENT_LEFT)
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(nl)
+	# --- fiyat butonu (malzeme simgeli) ---
+	var buy := UiKit.button("", 28, Vector2(0, 66), Color("3f9a34"))
+	var pr := UiKit.icon_label("material", str(int(offer["price"])), 30, Color.WHITE if can_buy else Color(1, 1, 1, 0.45), 34)
+	(pr.get_child(1) as Label).add_theme_font_override("font", UiFonts.STENCIL)
+	pr.alignment = BoxContainer.ALIGNMENT_CENTER
+	pr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pr.offset_bottom = -4
+	buy.add_child(pr)
 	buy.disabled = not can_buy
 	buy.pressed.connect(_on_buy.bind(offer))
-	row.add_child(buy)
+	box.add_child(buy)
 	return panel
+
+
+func _card_sb(border: Color) -> StyleBoxFlat:
+	var sb := UiKit.card_style(border, 0.0, 3, Color("1e2025"))
+	sb.set_corner_radius_all(18)
+	sb.shadow_color = Color(border, 0.3)
+	sb.shadow_size = 12
+	sb.shadow_offset = Vector2.ZERO
+	sb.set_content_margin_all(10)
+	return sb
+
+
+## Eşya açıklama satırına uygun simge (metindeki stat adına göre)
+func _item_row_icon(line: String) -> String:
+	var best := ""
+	var best_len := 0
+	for stat in GameConst.STAT_NAME_KEYS:   # en uzun eşleşen ad ("Toplama Menzili" > "Menzil")
+		var n := tr(GameConst.STAT_NAME_KEYS[stat])
+		if n in line and n.length() > best_len:
+			best = String(stat)
+			best_len = n.length()
+	return best if best != "" else "bolt"
 
 
 func _refresh_items() -> void:

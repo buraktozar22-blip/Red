@@ -24,6 +24,13 @@ func _ready() -> void:
 	visible = false
 	_table = load(TABLE_PATH) as UpgradeTable
 	reroll_button.pressed.connect(_on_reroll)
+	# taslak: büyük şablon yazılı başlık + altın yenile butonu
+	title_label.add_theme_font_override("font", UiFonts.STENCIL)
+	title_label.add_theme_font_size_override("font_size", 60)
+	title_label.add_theme_color_override("font_outline_color", Color("5a3206"))
+	title_label.add_theme_constant_override("outline_size", 14)
+	reroll_button.add_theme_font_override("font", UiFonts.STENCIL)
+	reroll_button.custom_minimum_size = Vector2(340, 88)
 
 
 ## Bekleyen tüm seviye atlamaları bitince `finished` yayılır.
@@ -66,8 +73,11 @@ func _roll() -> void:
 
 
 func _build_cards() -> void:
+	cards_box.columns = 1   # taslak: tam genişlikte, alt alta kartlar (tek elle kolay)
 	for c in cards_box.get_children():
 		c.queue_free()
+	var player := Game.get_player()
+	var w := clampf(get_viewport_rect().size.x - 60.0, 420.0, 680.0)
 	for i in _options.size():
 		var opt := _options[i]
 		var rarity: int = opt["rarity"]
@@ -75,41 +85,79 @@ func _build_cards() -> void:
 		var amount: float = opt["amount"]
 		var color: Color = GameConst.RARITY_COLORS[rarity]
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(300, 280)
+		b.custom_minimum_size = Vector2(w, 168)
 		b.focus_mode = Control.FOCUS_NONE
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.text = "%s\n\n%s\n\n%s" % [tr(GameConst.RARITY_KEYS[rarity]).to_upper(),
-				tr(GameConst.STAT_NAME_KEYS[stat]), format_stat(stat, amount)]
-		b.add_theme_font_size_override("font_size", 30)
-		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
-			b.add_theme_color_override(state, Color.WHITE)
-		b.add_theme_color_override("font_outline_color", Color("2b1d2e"))
-		b.add_theme_constant_override("outline_size", 8)
-		b.add_theme_stylebox_override("normal", _card_style(color, 0.0))
-		b.add_theme_stylebox_override("hover", _card_style(color, 0.12))
-		b.add_theme_stylebox_override("pressed", _card_style(color, 0.25))
+		var bg := Color("1d1f24")
+		b.add_theme_stylebox_override("normal", _card_style(color, bg))
+		b.add_theme_stylebox_override("hover", _card_style(color, bg.lightened(0.06)))
+		b.add_theme_stylebox_override("pressed", _card_style(color, bg.lightened(0.14)))
 		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		UiKit.add_shine(b, 0.05)
+		var row := HBoxContainer.new()
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.offset_left = 22
+		row.offset_right = -24
+		row.add_theme_constant_override("separation", 20)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(row)
+		# ikon kutusu (nadirlik çerçeveli)
+		var ib := PanelContainer.new()
+		var isb := UiKit.card_style(color, 0.0, 3, Color("121316"))
+		isb.shadow_color = Color(color, 0.35)
+		isb.shadow_size = 10
+		isb.shadow_offset = Vector2.ZERO
+		isb.set_corner_radius_all(22)
+		ib.add_theme_stylebox_override("panel", isb)
+		ib.custom_minimum_size = Vector2(120, 120)
+		ib.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ib.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ib.add_child(UiKit.icon(String(stat), 84))
+		row.add_child(ib)
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 2)
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(col)
+		var rl := UiKit.label(tr(GameConst.RARITY_KEYS[rarity]).to_upper(), 17, color, HORIZONTAL_ALIGNMENT_LEFT)
+		rl.add_theme_font_override("font", UiFonts.STENCIL)
+		col.add_child(rl)
+		var nl := UiKit.label(tr(GameConst.STAT_NAME_KEYS[stat]), 34, Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
+		nl.add_theme_font_override("font", UiFonts.STENCIL)
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(nl)
+		if player:
+			var cur := float(player.stats.get(stat))
+			col.add_child(UiKit.label(tr("LEVELUP_NOW").format({"a": _num(stat, cur), "b": _num(stat, cur + amount)}),
+					19, Color("a9a39a"), HORIZONTAL_ALIGNMENT_LEFT))
+		var vl := UiKit.label(format_stat(stat, amount), 62, Color("8fe04a") if rarity == 0 else color.lightened(0.15), HORIZONTAL_ALIGNMENT_RIGHT)
+		vl.add_theme_font_override("font", UiFonts.TITLE)
+		vl.add_theme_constant_override("outline_size", 10)
+		vl.add_theme_color_override("font_outline_color", Color.BLACK)
+		row.add_child(vl)
+		for n in [rl, nl, vl]:
+			n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.pressed.connect(_choose.bind(i))
 		cards_box.add_child(b)
-		# Kartlar sırayla belirsin
+		# Kartlar sırayla soldan kayarak gelir
 		b.modulate.a = 0.0
-		b.scale = Vector2(0.9, 0.9)
 		var tw := b.create_tween()
-		tw.tween_interval(0.05 * i)
-		tw.tween_property(b, "modulate:a", 1.0, 0.12)
+		tw.tween_interval(0.06 * i)
+		tw.tween_property(b, "modulate:a", 1.0, 0.14)
 
 
-func _card_style(color: Color, lighten: float) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("3a2c48").lightened(lighten)
-	sb.border_color = color
-	sb.set_border_width_all(7)
-	sb.set_corner_radius_all(22)
-	sb.set_content_margin_all(16)
-	sb.shadow_color = Color(0, 0, 0, 0.35)
-	sb.shadow_size = 6
-	sb.shadow_offset = Vector2(0, 6)
+func _card_style(color: Color, bg: Color) -> StyleBoxFlat:
+	var sb := UiKit.card_style(color, 0.0, 3, bg)
+	sb.set_corner_radius_all(18)
+	sb.shadow_color = Color(color, 0.33)
+	sb.shadow_size = 14
+	sb.shadow_offset = Vector2.ZERO
 	return sb
+
+
+static func _num(stat: StringName, v: float) -> String:
+	var t := str(int(roundf(v))) if is_equal_approx(v, roundf(v)) else "%.1f" % v
+	return t + "%" if stat in GameConst.PERCENT_STATS or stat == &"pickup_range" else t
 
 
 func _choose(index: int) -> void:

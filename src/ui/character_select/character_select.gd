@@ -12,6 +12,7 @@ var _info: Label
 var _back: Button
 var _next: Button
 var _step: int = 0
+var _weapon_pick: String = ""   ## silah adımında seçili başlangıç silahı
 var _danger: int = 1
 var _map: String = "city"
 var _weekly: Dictionary = {}   ## haftalık meydan okuma: tehlike + harita sabit, yalnız karakter + silah seçilir
@@ -37,6 +38,7 @@ func _ready() -> void:
 	pad.add_child(root)
 
 	_title = UiKit.label("", 42, UiKit.GOLD)
+	_title.add_theme_font_override("font", UiFonts.STENCIL)
 	root.add_child(_title)
 	_content = VBoxContainer.new()
 	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -76,6 +78,8 @@ func _ready() -> void:
 		_map = String(_weekly["map"])
 	if "--map-step" in GameArgs.user():
 		_show_maps()
+	elif "--weapon-step" in GameArgs.user():   # CI: başlangıç silahı seçimi
+		_show_weapons()
 	elif "--danger-step" in GameArgs.user():   # CI ekran görüntüsü
 		_danger = 4
 		_show_dangers()
@@ -84,6 +88,7 @@ func _ready() -> void:
 
 
 func _clear() -> void:
+	_next.text = tr("BTN_NEXT")
 	for c in _content.get_children():
 		_content.remove_child(c)
 		c.queue_free()
@@ -370,50 +375,131 @@ func _show_weapons() -> void:
 	_step = 3
 	_clear()
 	_title.text = tr("SELECT_WEAPON")
-	_next.visible = false
+	_next.visible = true
+	_next.disabled = false
+	_next.text = tr("BTN_FIGHT")
 	_info.text = "%s: %s%s" % [tr(_selected.name_key), tr(_selected.desc_key), _ult_text(_selected)]
-	var row := GridContainer.new()   # dikey ekran: 2 sütun
-	row.columns = 2
-	row.add_theme_constant_override("h_separation", 14)
-	row.add_theme_constant_override("v_separation", 14)
-	var wcenter := CenterContainer.new()
-	wcenter.add_child(row)
-	_content.add_child(wcenter)
 	var options := []
+	var locked := []
 	for family in _selected.starting_weapon_options:
 		if Achievements.is_weapon_unlocked(family):
 			options.append(family)
+		else:
+			locked.append(family)
 	if options.is_empty():
 		options = Array(_selected.starting_weapon_options)
-	for family in options:
-		var data := WeaponDB.get_weapon(family, 1)
-		if data == null:
+		locked = []
+	if not _weapon_pick in options:
+		_weapon_pick = String(options[0])
+	var w := clampf(get_viewport_rect().size.x - 48.0, 420.0, 680.0)
+	# --- vitrin: seçili silah büyük + özellikleri ---
+	var data := WeaponDB.get_weapon(_weapon_pick, 1)
+	var col := data.get_tier_color()
+	var show := PanelContainer.new()
+	var ssb := UiKit.card_style(Color("0b0c0e"), 0.0, 3, Color("1b1d22"))
+	ssb.set_content_margin_all(16)
+	show.add_theme_stylebox_override("panel", ssb)
+	show.custom_minimum_size = Vector2(w, 0)
+	var sv := VBoxContainer.new()
+	sv.add_theme_constant_override("separation", 8)
+	show.add_child(sv)
+	var tags := HBoxContainer.new()
+	tags.add_theme_constant_override("separation", 8)
+	sv.add_child(tags)
+	tags.add_child(UiKit.badge("TIER I", col.lightened(0.1), 17))
+	if WeaponDB.is_signature(_weapon_pick):
+		tags.add_child(UiKit.badge(tr("WEAPON_SIGNATURE").get_slice(":", 0), Color("e2572b"), 17))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tags.add_child(sp)
+	tags.add_child(UiKit.label(tr("WEAPON_MELEE" if data.is_melee() else "WEAPON_RANGED"), 17, Color("9aabbb")))
+	var art: Control = WeaponArt.rect(data.family, Vector2(0, 190)) if WeaponArt.ui(data.family) \
+			else UiKit.icon_box(UiKit.weapon_icon(data, 2.4), Vector2(0, 150), UiKit.weapon_offset(data))
+	sv.add_child(art)
+	var nm := UiKit.label(tr(data.name_key).to_upper(), 40)
+	nm.add_theme_font_override("font", UiFonts.STENCIL)
+	sv.add_child(nm)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 8)
+	sv.add_child(grid)
+	for r in UiKit.weapon_rows(data):
+		var cell := PanelContainer.new()
+		var csb := StyleBoxFlat.new()
+		csb.bg_color = Color(0, 0, 0, 0.35)
+		csb.set_corner_radius_all(10)
+		csb.set_content_margin_all(8)
+		cell.add_theme_stylebox_override("panel", csb)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var il := UiKit.icon_label(String(r[0]), String(r[1]), 20, Color.WHITE, 32)
+		(il.get_child(1) as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		(il.get_child(1) as Label).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_child(il)
+		grid.add_child(cell)
+	if WeaponDB.is_signature(_weapon_pick):
+		var sig := UiKit.label("★ " + tr("WEAPON_SIGNATURE").format({"n": int(WeaponDB.SIGNATURE_BONUS)}), 18, Color("ffb48a"))
+		sig.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sv.add_child(sig)
+	var hz := ColorRect.new()   # uyarı şeridi
+	hz.custom_minimum_size = Vector2(0, 8)
+	hz.color = Color("f2b51e")
+	sv.add_child(hz)
+	var c1 := CenterContainer.new()
+	c1.add_child(show)
+	_content.add_child(c1)
+	# --- seçenekler: 3 sütun ---
+	var row := GridContainer.new()
+	row.columns = 3
+	row.add_theme_constant_override("h_separation", 12)
+	row.add_theme_constant_override("v_separation", 12)
+	var cw := (w - 24.0) / 3.0
+	for family in options + locked:
+		var d := WeaponDB.get_weapon(family, 1)
+		if d == null:
 			continue
+		var is_locked: bool = family in locked
+		var sel: bool = family == _weapon_pick
+		var dc := d.get_tier_color()
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(316, 360)
-		var col := Color("ffcf4a")
-		b.add_theme_stylebox_override("normal", UiKit.card_style(col.darkened(0.2)))
-		b.add_theme_stylebox_override("hover", UiKit.card_style(col, 0.1))
-		b.add_theme_stylebox_override("pressed", UiKit.card_style(col, 0.2))
+		b.custom_minimum_size = Vector2(cw, 150)
+		var bsb := UiKit.card_style(Color("ffc83d") if sel else Color(dc, 0.6), 0.0, 4 if sel else 2, Color("263040") if sel else Color("1d1f24"))
+		b.add_theme_stylebox_override("normal", bsb)
+		b.add_theme_stylebox_override("hover", bsb)
+		b.add_theme_stylebox_override("pressed", UiKit.card_style(Color("ffc83d"), 0.1, 4, Color("263040")))
+		b.add_theme_stylebox_override("disabled", bsb)
 		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		b.disabled = is_locked
 		var box := VBoxContainer.new()
-		box.set_anchors_preset(Control.PRESET_FULL_RECT)
-		box.offset_left = 10
-		box.offset_right = -10
-		box.offset_top = 12
-		box.offset_bottom = -12
+		box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		box.offset_left = 6
+		box.offset_right = -6
+		box.offset_top = 8
+		box.offset_bottom = -8
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(box)
-		box.add_child(UiKit.label(tr(data.name_key), 30))
-		box.add_child(UiKit.icon_box(UiKit.weapon_icon(data, 1.8), Vector2(0, 110), UiKit.weapon_offset(data)))
-		var desc := UiKit.label(UiKit.weapon_desc(data), 20, Color("e8e0f0"))
-		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(desc)
+		var ic: Control = WeaponArt.rect(d.family, Vector2(0, 80)) if WeaponArt.ui(d.family) \
+				else UiKit.icon_box(UiKit.weapon_icon(d, 1.2), Vector2(0, 80), UiKit.weapon_offset(d))
+		ic.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		if is_locked:
+			ic.modulate = Color(0, 0, 0, 0.7)
+		box.add_child(ic)
+		var nl := UiKit.label(tr("WEAPON_LOCKED") if is_locked else tr(d.name_key), 19, Color("777777") if is_locked else Color.WHITE)
+		nl.clip_text = true
+		box.add_child(nl)
 		for c in box.get_children():
 			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.pressed.connect(_start_run.bind(family))
+		b.pressed.connect(func() -> void:
+			if _weapon_pick == family:
+				_start_run(family)   # ikinci dokunuş = başla
+				return
+			_weapon_pick = family
+			_show_weapons())
 		row.add_child(b)
+	var c2 := CenterContainer.new()
+	c2.add_child(row)
+	_content.add_child(c2)
 
 
 func _start_run(family: String) -> void:
@@ -442,6 +528,8 @@ func _on_next() -> void:
 		_show_maps()
 	elif _step == 2:
 		_show_weapons()
+	elif _step == 3:
+		_start_run(_weapon_pick)
 
 
 func _on_back() -> void:

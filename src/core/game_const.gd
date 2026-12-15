@@ -75,4 +75,4 @@ const STAT_CAPS := {&"dodge": 40.0, &"life_steal": 25.0, &"crit_chance": 100.0}
 # ---------------- Görsel palet (yer tutucu şekiller için) ----------------
 const COLOR_OUTLINE := Color("2b1d2e")
 const COLOR_PLAYER := Color("ffcf4a")
-const COLOR_BG := Color("1b1426")
+const COLOR_BG := Color("141519")   ## koyu kömür (metal arayüz)

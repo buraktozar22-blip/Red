@@ -70,6 +70,7 @@ LEVELUP_TITLE,Level {n}!,Seviye {n}!
 LEVELUP_SUBTITLE,Choose an upgrade,Bir yükseltme seç
 LEVELUP_REMAINING,{n} left,{n} kaldı
 LEVELUP_REROLL,Reroll ({c}),Yenile ({c})
+LEVELUP_NOW,Now: {a} → {b},Mevcut: {a} → {b}
 HUD_MATERIALS,Materials: {n},Malzeme: {n}
 HUD_DODGE,Dodged!,Kaçtın!
 PAUSE_STATS,Stats,Statlar
@@ -78,6 +79,10 @@ BTN_BACK,Back,Geri
 BTN_NEXT,Next,İleri
 SELECT_CHARACTER,Choose your hero,Karakterini seç
 SELECT_WEAPON,Choose a starting weapon,Başlangıç silahını seç
+BTN_FIGHT,START FIGHTING,SAVAŞA BAŞLA
+WEAPON_LOCKED,Locked,Kilitli
+WEAPON_MELEE,MELEE,YAKIN DÖVÜŞ
+WEAPON_RANGED,RANGED,ATEŞLİ
 LOCKED,Locked,Kilitli
 UNLOCK_BEST_WAVE,Reach wave {n},{n}. dalgaya ulaş
 UNLOCK_KILLS,Defeat {n} enemies in total,Toplam {n} düşman yen

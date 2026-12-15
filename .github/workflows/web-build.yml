@@ -474,6 +474,8 @@ jobs:
           xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --shot=$S/characters.png@40 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 60 res://src/ui/character_select/character_select.tscn -- --weapon-step --shot=$S/weapon_select.png@40 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --shot=$S/menu.png@100 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 120 res://src/ui/main_menu/main_menu.tscn -- --open-settings --shot=$S/settings.png@100 2>&1 | grep "\[Vlys\]" || true

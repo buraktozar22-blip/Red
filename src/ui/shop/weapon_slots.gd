@@ -86,7 +86,7 @@ func refresh() -> void:
 		else:
 			var empty := Panel.new()
 			empty.custom_minimum_size = slot_size
-			empty.add_theme_stylebox_override("panel", UiKit.card_style(Color("4a4250"), 0.0, 3, Color("2a2133")))
+			empty.add_theme_stylebox_override("panel", UiKit.card_style(Color("33363c"), 0.0, 2, Color("111215")))
 			_box.add_child(empty)
 	if selected >= 0:
 		var w: Dictionary = RunState.weapons[selected]
@@ -126,7 +126,7 @@ func _slot(i: int) -> Control:
 	b.add_theme_stylebox_override("hover", UiKit.card_style(Color.WHITE if sel else col, 0.12, 5 if sel else 4))
 	b.add_theme_stylebox_override("pressed", UiKit.card_style(Color.WHITE, 0.2, 5))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	var icon := UiKit.icon_box(UiKit.weapon_icon(data, 0.95 * slot_size.x / 104.0), slot_size, UiKit.weapon_offset(data))
+	var icon := UiKit.icon_box(UiKit.weapon_icon(data, 1.2 * slot_size.x / 104.0), slot_size, UiKit.weapon_offset(data))
 	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
 	b.add_child(icon)
 	var tl := UiKit.label("EVO" if data.evolved else GameConst.TIER_NUMERALS[data.tier - 1], 18, col.lightened(0.3), HORIZONTAL_ALIGNMENT_RIGHT)
