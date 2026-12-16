@@ -171,6 +171,7 @@ static func on_enemy_died(e: Enemy, burning: bool) -> void:
 	if burning and is_active("arsonist"):
 		var dmg := (8.0 + RunState.wave * 2.0) * (1.0 + (p.stats.damage_pct / 100.0 if p else 0.0))
 		_explode_later.call_deferred(e.global_position, dmg, 85.0)
+		DangerLog.once("syn_arsonist", "[Vlys] Kombinasyon: kundakçı patlaması")
 	if is_active("butchery") and e.is_bleeding():
 		for o in Combat.enemies_in_circle(e.global_position, 95.0):
 			if o != e and o.is_alive:
@@ -204,6 +205,7 @@ static func empower_shot(p: Projectile) -> void:
 	shot_counter += 1
 	if shot_counter % 10 == 0:
 		p.empower(3)
+		DangerLog.once("syn_military", "[Vlys] Kombinasyon: delici mermi")
 
 
 ## Saldırı hızı çarpanı (Weapon.effective_cooldown): ASKERİ ateşli +%15, EKSPRES hareket ederken +%25

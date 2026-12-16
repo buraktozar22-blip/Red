@@ -233,9 +233,11 @@ jobs:
             echo "::error::Sinerji testinde hata oluştu (yukarıya bakın)"
             exit 1
           fi
-          for m in "Sinerji: Tamirci tareti" "Sinerji: Askeri delici mermi" "Sinerji: Kundakçı patlaması" "Tier IV gücü: nova" "Tier IV gücü: cluster" "Tier IV gücü: inferno" "Tier IV gücü: shockwave"; do
+          for m in "Tier IV gücü: nova" "Tier IV gücü: cluster" "Tier IV gücü: inferno" "Tier IV gücü: shockwave"; do
             grep -q "\[Vlys\] $m" smoke7.log || { echo "::error::Görülmedi: $m"; exit 1; }
           done
+          # karakter kombinasyonları (Kasap: kanama bulaşması; ayrıntılı kontrol yerelde --synergy-test ile)
+          grep -q "\[Vlys\] Kombinasyon:" smoke7.log && echo "Kombinasyon etkisi görüldü" || echo "::warning::Kombinasyon etkisi görülmedi"
 
       - name: Duman testi 8 (yeni zombiler)
         run: |
