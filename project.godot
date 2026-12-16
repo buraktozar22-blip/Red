@@ -28,6 +28,7 @@ SceneRouter="*res://src/autoload/scene_router.gd"
 Achievements="*res://src/autoload/achievements.gd"
 SpriteBaker="*res://src/autoload/sprite_baker.gd"
 Ads="*res://src/autoload/ads.gd"
+DragScroll="*res://src/autoload/drag_scroll.gd"
 ScreenshotTaker="*res://src/tools/screenshot_taker.gd"
 
 [display]
