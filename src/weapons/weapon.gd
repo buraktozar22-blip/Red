@@ -77,7 +77,7 @@ func effective_cooldown() -> float:
 	var mult := player.fire_rate_mult
 	if player.hp < player.max_hp * 0.3 and RunState.item_tag_count("adrenaline") > 0:
 		mult *= 2.0   # Adrenalin İğnesi
-	return maxf(data.cooldown / maxf(1.0 + atk / 100.0, 0.2) / mult, 0.04)
+	return maxf(data.cooldown / maxf(1.0 + atk / 100.0, 0.2) / mult / EndlessPerks.speed_mult(), 0.04)
 
 
 ## Kritik öncesi hasar
@@ -87,7 +87,7 @@ func base_damage() -> float:
 	var pct := player.stats.damage_pct + player.kill_stack_pct
 	if WeaponDB.is_signature_of(String(data.family), player.character):
 		pct += WeaponDB.SIGNATURE_BONUS   # mesleğin imza silahı
-	var dmg := (data.base_damage + stat * data.stat_scaling) * (1.0 + pct / 100.0) * mult * player.damage_mult_bonus
+	var dmg := (data.base_damage + stat * data.stat_scaling) * (1.0 + pct / 100.0) * mult * player.damage_mult_bonus * EndlessPerks.damage_mult()
 	return maxf(dmg, 1.0)
 
 

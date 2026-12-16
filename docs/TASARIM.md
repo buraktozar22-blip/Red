@@ -395,3 +395,16 @@ Amaç: oyuncu her girişte farklı bir şey denesin, sıralamalarda kasılsın; 
 - Kıyafetler (yalnız görsel): her karaktere Yedek Kıyafet (150 elmas) ve Elit Takım (300 elmas, parıltılı) + 9 ortak kıyafet
   (Bilet / Paket). Market > KIYAFETLER'de giyilir; oyunda, menüde ve karakter seçiminde görünür.
 - Play Console ürün kurulumu: docs/SATIN_ALMA.md.
+
+## Sonsuz Mod güç artışı (Aralık 2026)
+Oyuncu: "en kolay seviyede 39'da öldüm". Sonsuzda gereken güç dalga başına ~%13,5 artıyor
+(zombi canı 39. dalgada ×743, 50'de ×3452); oyuncunun gücü ise 30'lardan sonra duruyordu.
+Hedef: ortalama oyuncu 30-40, iyi 45-55, çok iyi + şanslı build 65-70 (gerçek parayla alınan Drone ~+10 dalga, Aşama B).
+- **Sonsuz Perkleri** (src/wave/endless_perks.gd, ekran src/ui/level_up/perk_screen.gd): 20, 25, 30... dalga sonunda
+  3 perkten biri; birikir, azalan getiriye takılmaz. Kıyamet Gücü (hasar ×1,25), Hızlı Tetik (saldırı hızı ×1,15),
+  Kalın Deri (maks can ×1,25), Çelik Kemik (alınan hasar ×0,86, en az ×0,30), Kan Emici (öldürme başına maks canın %0,25'i),
+  Son Nefes (dalga başına ölümcül darbede 1 canla kalk), Şok Dalgası (5 sn'de bir yakındaki zombilere canlarının %20+%10'u),
+  Tırpan (canı %12+%6'nın altına düşen zombi ölür, en fazla %36), İkinci Nefes (saniyede maks canın %1'i), Leşçi (malzeme +%25).
+- **Sertleşme** (mağaza, yalnızca sonsuz): seviye başına maks can +%8, alınan hasar ×0,96 (en az ×0,40); fiyat (70+10·e)·1,35^seviye.
+- **Boss sonrası kalkan**: sonsuz boss ölünce sonraki dalga maks canın %60'ı kadar kalkanla başlar (10 sn).
+Test: --perk-screen, --shop-screen; denge: --balance=kite_smart --endless-probe --test-levels=N, eski durum için --no-perks.

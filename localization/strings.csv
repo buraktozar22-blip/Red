@@ -753,3 +753,29 @@ SKIN_EQUIP,WEAR,GİY
 SKIN_FROM_PASS,Season Pass reward,Sezon Bileti ödülü
 SKIN_FROM_STARTER,Starter Pack exclusive,Başlangıç Paketine özel
 MENU_PASS,PASS {t}/{m},BİLET {t}/{m}
+PERK_TITLE,ENDLESS PERK,SONSUZ PERKİ
+PERK_SUBTITLE,A new curse is coming. Pick one power; it stacks and has no diminishing returns.,"Yeni bir lanet geliyor. Bir güç seç: birikir, azalan getiriye takılmaz."
+PERK_TAG,Perk,Perk
+PERK_NOW,Now: {a} → {b},Mevcut: {a} → {b}
+PERK_POWER,Doomsday Power,Kıyamet Gücü
+PERK_POWER_DESC,All damage ×1.25,"Tüm hasar ×1,25"
+PERK_HASTE,Hair Trigger,Hızlı Tetik
+PERK_HASTE_DESC,Attack speed ×1.15,"Saldırı hızı ×1,15"
+PERK_VITALITY,Thick Hide,Kalın Deri
+PERK_VITALITY_DESC,Max HP ×1.25,"Maks can ×1,25"
+PERK_BONE,Steel Bones,Çelik Kemik
+PERK_BONE_DESC,Damage taken ×0.86,"Alınan hasar ×0,86"
+PERK_VAMPIRE,Bloodsucker,Kan Emici
+PERK_VAMPIRE_DESC,Each kill heals % of max HP,Her öldürme maks canın %'si kadar iyileştirir
+PERK_LAST_BREATH,Last Breath,Son Nefes
+PERK_LAST_BREATH_DESC,Survive a lethal hit with 1 HP (per wave),Ölümcül darbede 1 canla kalk (dalga başına)
+PERK_SHOCK,Shockwave,Şok Dalgası
+PERK_SHOCK_DESC,Every 5 s: nearby zombies lose % of their max HP,5 sn'de bir: yakındaki zombiler canlarının %'sini kaybeder
+PERK_REAPER,Reaper,Tırpan
+PERK_REAPER_DESC,Zombies hit below this HP die instantly,Bu canın altına düşen zombi anında ölür
+PERK_REGEN,Second Wind,İkinci Nefes
+PERK_REGEN_DESC,Heal % of max HP per second,Saniyede maks canın %'si kadar iyileş
+PERK_GREED,Scavenger,Leşçi
+PERK_GREED_DESC,Materials +,Malzeme +
+PERK_BOSS_SHIELD,BOSS DOWN: SHIELD!,BOSS DÜŞTÜ: KALKAN!
+HARDEN_INFO,"HARDEN Lv {lv} · +{hp}% max HP, -{dr}% damage taken (stacks)","SERTLEŞME Sv {lv} · +%{hp} maks can, alınan hasar -%{dr} (birikir)"

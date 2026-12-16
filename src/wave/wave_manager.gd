@@ -300,6 +300,8 @@ func _begin_celebration() -> void:
 	if player:
 		player.grant_invulnerability(CELEBRATE_TIME + 0.5)
 	RunState.boss_chests += 1 + Weekly.extra_boss_chests()
+	if RunState.endless and not GameArgs.has("--no-perks"):   # sonsuz boss öldü: sonraki dalga kalkanla başlar
+		RunState.boss_shield_next = true
 	if Game.current:
 		BossChest.spawn(_last_boss_pos, Game.current.pickups_root)
 	Sfx.play(&"victory", -4.0)

@@ -27,6 +27,7 @@ var state: State = State.WAVE
 @onready var intermission: IntermissionPanel = $UI/IntermissionPanel
 @onready var level_up_screen: LevelUpScreen = $UI/LevelUpScreen
 @onready var shop: ShopScreen = $UI/ShopScreen
+var perk_screen: PerkScreen
 var boss_chest_screen: BossChestScreen
 
 var _auto_test: bool = false   ## --auto: seçimleri ve mağazayı kendiliğinden geç (CI)
@@ -153,6 +154,9 @@ func _ready() -> void:
 	boss_chest_screen = BossChestScreen.new()
 	$UI.add_child(boss_chest_screen)
 	$UI.move_child(boss_chest_screen, shop.get_index() + 1)
+	perk_screen = PerkScreen.new()
+	$UI.add_child(perk_screen)
+	$UI.move_child(perk_screen, boss_chest_screen.get_index() + 1)
 
 	_emit_initial_hud_state()
 	if RunState.resumed:
@@ -237,6 +241,8 @@ func _on_wave_finished(finished_wave: int) -> void:
 		return
 	state = State.INTERMISSION
 	player.set_controls_enabled(false)
+	if RunState.endless and EndlessPerks.earned_at(finished_wave) and not GameArgs.has("--no-perks"):
+		RunState.pending_perks += 1   # Sonsuz Perki (her 5 dalgada)
 	RunState.complete_wave()   # +1 dalga ödülü (ücretsiz stat seçimi)
 	_announce_unlocks(RunState.bank_progress())
 	RunState.save_to_disk()   # uygulama kapanırsa buradan devam edilir
@@ -245,6 +251,15 @@ func _on_wave_finished(finished_wave: int) -> void:
 
 ## Dalga arası: önce bekleyen level-up + dalga ödülü seçimleri, sonra mağaza.
 func _run_intermission() -> void:
+	if RunState.pending_perks > 0:   # Sonsuz Perki seçimi (stat seçiminden önce)
+		if _auto_test or _auto_stats:
+			PerkScreen.auto_pick()
+		else:
+			perk_screen.open()
+			await perk_screen.finished
+			if state != State.INTERMISSION:
+				return
+		RunState.save_to_disk()
 	if RunState.pending_level_ups > 0 or RunState.pending_wave_rewards > 0:
 		if _probe and _probe.smart:
 			_probe.pick_level_ups(load(LevelUpScreen.TABLE_PATH) as UpgradeTable)
@@ -326,6 +341,8 @@ func _start_endless() -> void:
 	if state != State.VICTORY:
 		return
 	RunState.start_endless()
+	if not GameArgs.has("--no-perks"):
+		RunState.pending_perks += 1   # Sonsuz Mod'a giriş: ilk Sonsuz Perki
 	print("[Vlys] Sonsuz mod başladı")
 	state = State.INTERMISSION
 	RunState.complete_wave()
@@ -416,6 +433,17 @@ func _apply_test_args() -> void:
 			_probe = BalanceProbe.new()
 			add_child(_probe)
 			_probe.setup(player, mode)
+		elif arg.begins_with("--test-levels="):   # denge: başlangıçta N akıllı seviye seçimi + o kadar seviye
+			var lv := arg.get_slice("=", 1).to_int()
+			RunState.level = lv
+			RunState.pending_level_ups = lv
+			(func() -> void:
+				if _probe:
+					_probe.pick_level_ups(load(LevelUpScreen.TABLE_PATH) as UpgradeTable)
+				else:
+					_auto_pick_level_ups()
+				player.refresh_stats()
+				player.reset_for_wave()).call_deferred()
 		elif arg == "--auto-stats":
 			_auto_stats = true
 		elif arg == "--ui-auto":   # test: dalga arası ekranları gerçek arayüzle geçilir (bkz. UiClicker)
@@ -455,6 +483,7 @@ func _apply_test_args() -> void:
 				pause_menu._slots.refresh()).call_deferred()
 		elif arg == "--shop-screen":   # CI ekran görüntüsü: dolu silah yerleri + uzun eşya listesi + Tier IV kartlar
 			RunState.wave = maxi(RunState.wave, 22)
+			RunState.endless = true
 			RunState.materials = 1500
 			var fams2 := WeaponDB.families_for(RunState.get_character())
 			while RunState.weapons.size() < RunState.max_weapon_slots() and not fams2.is_empty():
@@ -472,6 +501,12 @@ func _apply_test_args() -> void:
 			RunState.shop_offers = offers
 			RunState.shop_wave = RunState.wave
 			(func() -> void: shop.open()).call_deferred()
+		elif arg == "--perk-screen":   # CI ekran görüntüsü: Sonsuz Perki seçimi
+			RunState.endless = true
+			RunState.wave = maxi(RunState.wave, 26)
+			RunState.perks = {"power": 1}
+			RunState.pending_perks = 1
+			(func() -> void: perk_screen.open()).call_deferred()
 		elif arg == "--chest-screen":   # CI ekran görüntüsü: Boss Sandığı seçim ekranı
 			RunState.boss_chests = 1
 			RunState.wave = maxi(RunState.wave, 12)

@@ -34,6 +34,9 @@ func _on_materials_changed(_n: int) -> void:
 
 
 var _scroll: ScrollContainer
+var _harden_row: PanelContainer
+var _harden_info: Label
+var _harden_buy: Button
 var _last_scroll_h: float = 0.0
 
 
@@ -85,6 +88,31 @@ func _build() -> void:
 	_cards.add_theme_constant_override("h_separation", 14)
 	_cards.add_theme_constant_override("v_separation", 14)
 	center.add_child(_cards)
+
+	# --- Sertleşme (yalnızca Sonsuz Mod): her alımda pahalanan kalıcı can + hasar azaltma ---
+	_harden_row = PanelContainer.new()
+	var hsb := UiKit.card_style(Color("8fa8c8"), 0.0, 3, Color("1a1e25"))
+	hsb.set_corner_radius_all(14)
+	hsb.content_margin_left = 12
+	hsb.content_margin_right = 8
+	hsb.content_margin_top = 6
+	hsb.content_margin_bottom = 6
+	_harden_row.add_theme_stylebox_override("panel", hsb)
+	root.add_child(_harden_row)
+	var hr := HBoxContainer.new()
+	hr.add_theme_constant_override("separation", 12)
+	_harden_row.add_child(hr)
+	var hic := UiKit.icon("armor", 52)
+	hic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hr.add_child(hic)
+	_harden_info = UiKit.label("", 17, Color("e8eef8"), HORIZONTAL_ALIGNMENT_LEFT)
+	_harden_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_harden_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hr.add_child(_harden_info)
+	_harden_buy = UiKit.button("", 24, Vector2(170, 60), Color("3f9a34"))
+	_harden_buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_harden_buy.pressed.connect(_on_harden)
+	hr.add_child(_harden_buy)
 
 	# --- Silahlar (seçilen silahın tüm özellikleri + sat / birleştir) ---
 	_slots = WeaponSlots.new(true, Vector2(96, 84))
@@ -163,6 +191,20 @@ func _on_ad_reroll() -> void:
 	_refresh_all()
 
 
+func _on_harden() -> void:
+	if not RunState.spend_materials(EndlessPerks.harden_price()):
+		Sfx.play(&"deny")
+		return
+	RunState.harden += 1
+	Sfx.play(&"buy", 0.0, 0.85)
+	Settings.vibrate(25)
+	var p := Game.get_player()
+	if p:
+		p.refresh_stats()
+	RunState.save_to_disk()
+	_refresh_all()
+
+
 func _on_buy(offer: Dictionary) -> void:
 	if not ShopLogic.buy(offer):
 		Sfx.play(&"deny")
@@ -194,6 +236,13 @@ func _refresh_top() -> void:
 	_ad_reroll.text = tr("AD_FREE_REROLL")
 	_ad_reroll.visible = Ads.rewarded_ready("shop_reroll") and RunState.ad_reroll_wave != RunState.wave
 	_go.text = tr("SHOP_GO").format({"n": RunState.wave})
+	_harden_row.visible = RunState.endless
+	if RunState.endless:
+		var price := EndlessPerks.harden_price()
+		_harden_info.text = tr("HARDEN_INFO").format({"lv": RunState.harden,
+				"hp": int(round(EndlessPerks.HARDEN_HP * 100.0)), "dr": int(round((1.0 - EndlessPerks.HARDEN_DR) * 100.0))})
+		_harden_buy.text = "%d" % price
+		_harden_buy.disabled = RunState.materials < price
 
 
 func _refresh_cards() -> void:

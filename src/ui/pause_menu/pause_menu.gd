@@ -87,4 +87,11 @@ func _refresh_stats() -> void:
 		if key == &"max_hp":
 			continue
 		lines.append("%s: %s" % [tr(GameConst.STAT_NAME_KEYS[key]), LevelUpScreen.format_stat(key, player.stats.get_stat(key))])
+	if not RunState.perks.is_empty() or RunState.harden > 0:   # Sonsuz Perkleri + Sertleşme
+		lines.append("")
+		for id: String in RunState.perks:
+			lines.append("★ %s ×%d" % [EndlessPerks.title(id), int(RunState.perks[id])])
+		if RunState.harden > 0:
+			lines.append("★ %s" % tr("HARDEN_INFO").format({"lv": RunState.harden,
+					"hp": int(round(EndlessPerks.HARDEN_HP * 100.0)), "dr": int(round((1.0 - EndlessPerks.HARDEN_DR) * 100.0))}).split(" · ")[0])
 	stats_label.text = "\n".join(lines)

@@ -22,6 +22,10 @@ var level: int = 0
 var pending_level_ups: int = 0
 var pending_wave_rewards: int = 0   ## dalga sonu ödülü: her dalga sonunda 1 ücretsiz stat seçimi
 var boss_chests: int = 0            ## açılmamış Boss Sandığı (dalga arasında ücretsiz epik/efsanevi seçim)
+var perks: Dictionary = {}          ## Sonsuz Perkleri: perk_id -> yığın (EndlessPerks)
+var pending_perks: int = 0          ## bekleyen perk seçimi (sonsuzda her 5 dalgada bir)
+var harden: int = 0                 ## Sertleşme seviyesi (mağaza, sonsuz; azalan getiri yok)
+var boss_shield_next: bool = false  ## sonsuz boss öldü: sonraki dalga kalkanla başlar
 
 var current_hp: float = -1.0    ## -1 = dalga başında maks can.
 var stat_bonuses: Dictionary = {}   ## stat_key -> float (level-up'lardan gelen kalıcı artışlar)
@@ -73,6 +77,10 @@ func start_new_run(p_character_id: StringName, p_danger: int) -> void:
 	wave = 1
 	endless = false
 	boss_chests = 0
+	perks = {}
+	pending_perks = 0
+	harden = 0
+	boss_shield_next = false
 	materials = MetaProgress.starting_materials()   # Sığınak: Cephanelik
 	banked_materials = 0
 	xp = 0.0
@@ -168,7 +176,7 @@ func item_tag_count(tag: String) -> int:
 ## aynı miktar kadar bonus verir (banka bitene kadar toplananlar ikiye katlanır).
 func collect_material(value: int) -> void:
 	# Kurye: +%10, tehlike kademesi: ×1.03^n (kesirli kısım ihtimalle)
-	var mult := (1.0 + (get_character().material_gain_pct + MetaProgress.bonus_material_pct()) / 100.0 + combo_bonus + event_material_bonus + 0.5 * item_tag_count("material_50")) * get_danger().material_multiplier \
+	var mult := (1.0 + (get_character().material_gain_pct + MetaProgress.bonus_material_pct()) / 100.0 + combo_bonus + event_material_bonus + EndlessPerks.material_bonus() + 0.5 * item_tag_count("material_50")) * get_danger().material_multiplier \
 			* get_config().material_multiplier(wave)   # dalga süresi kademesine göre denge
 	if mult > 1.0:
 		var extra := value * (mult - 1.0)
@@ -407,6 +415,10 @@ func to_dict() -> Dictionary:
 		"pending_level_ups": pending_level_ups,
 		"pending_wave_rewards": pending_wave_rewards,
 		"boss_chests": boss_chests,
+		"perks": perks,
+		"pending_perks": pending_perks,
+		"harden": harden,
+		"boss_shield_next": boss_shield_next,
 		"stat_bonuses": stat_bonuses,
 		"weapons": weapons,
 		"items": items,
@@ -451,6 +463,13 @@ func from_dict(d: Dictionary) -> void:
 	pending_level_ups = int(d.get("pending_level_ups", 0))
 	pending_wave_rewards = int(d.get("pending_wave_rewards", 0))
 	boss_chests = int(d.get("boss_chests", 0))
+	perks = {}
+	var raw_perks: Dictionary = d.get("perks", {})
+	for k in raw_perks:
+		perks[String(k)] = int(raw_perks[k])
+	pending_perks = int(d.get("pending_perks", 0))
+	harden = int(d.get("harden", 0))
+	boss_shield_next = bool(d.get("boss_shield_next", false))
 	current_hp = -1.0
 	stat_bonuses = d.get("stat_bonuses", {})
 	weapons = []

@@ -201,6 +201,14 @@ func _offer_score(o: Dictionary) -> float:
 ## Akıllı mağaza: en değerli alınabilir teklifi al; kayda değer bir şey kalmayınca (paran yetiyorsa) yenile
 func smart_shop(offers: Array) -> Array:
 	var bought: PackedStringArray = []
+	# Sonsuz: Sertleşme (ortalama oyuncu gibi: kasanın en fazla %35'iyle, dalga başına en fazla 2)
+	if RunState.endless and not GameArgs.has("--no-perks"):
+		for _h in 2:
+			var hp := EndlessPerks.harden_price()
+			if hp > RunState.materials * 0.35 or not RunState.spend_materials(hp):
+				break
+			RunState.harden += 1
+			bought.append("sertleşme%d" % RunState.harden)
 	var rerolls := 0
 	for _guard in 40:
 		var best: Dictionary = {}
@@ -296,7 +304,7 @@ func _on_wave_finished(w: int) -> void:
 		_player.contact_hits, _player.contact_attempts, _taken, _healed, _min_hp_ratio * 100.0,
 		RunState.level, BossBalance.player_dps(_player), _stats(), _weapons()])
 	print("[Denge]      hasar kaynağı: %s | %s" % [_src(), WaveManager.instance.director.debug_text() if WaveManager.instance else ""])
-	if RunState.is_final_wave():
+	if RunState.is_final_wave() and not GameArgs.has("--endless-probe"):   # --endless-probe: sonsuzda ölene kadar
 		print("[Denge] SONUÇ | mod %s | zafer | toplam malzeme %d" % [mode, _total_earned])
 		get_tree().quit()
 

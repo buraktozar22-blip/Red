@@ -596,6 +596,9 @@ func take_hit(info: HitInfo, flash: bool = true) -> bool:
 		info.amount = maxi(1, roundi(info.amount * adapt))
 	Adaptation.record(info.source, minf(float(info.amount), maxf(hp, 0.0)))
 	hp -= info.amount
+	if EndlessPerks.reaper_check(self):   # Sonsuz Perki: Tırpan (eşiğin altındaki zombi anında ölür)
+		info.amount += int(ceilf(hp))
+		hp = 0.0
 	if info.source != &"":
 		last_hit_source = info.source
 	if flash and _state != AiState.ARMED:

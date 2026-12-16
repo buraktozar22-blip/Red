@@ -38,6 +38,7 @@ var joystick: VirtualJoystick
 var character: CharacterData
 var ability_state: Dictionary = {}   ## CharacterAbility -> çalışma durumu
 var shield: float = 0.0              ## Doktor kalkanı: candan önce hasarı emer
+var shield_timer: float = 0.0        ## >0: kalkan bu süre sonunda kalkar (boss sonrası kalkan)
 var _invuln_timer: float = 0.0     ## darbe sonrası kısa dokunulmazlık
 const REVIVE_INVULN := 3.0
 var _revive_t: float = 0.0          ## canlanma dokunulmazlığı görseli
@@ -106,6 +107,7 @@ func refresh_stats() -> void:
 	var hp_mult := character.max_hp_multiplier if character else 1.0
 	hp_mult *= pow(0.75, RunState.item_tag_count("max_hp_075"))   # Kanlı Çanta (lanetli)
 	hp_mult *= Weekly.hp_mult()   # haftalık: Cam Top
+	hp_mult *= EndlessPerks.hp_mult()   # Sonsuz Perki: Dayanıklılık + Sertleşme (azalan getiri yok)
 	max_hp = maxf(1.0, roundf((base_max_hp + stats.max_hp + RunState.level) * hp_mult))
 	if max_hp > old_max:
 		hp += max_hp - old_max   # maks can artınca mevcut can da artar
@@ -127,6 +129,11 @@ static func armor_multiplier(armor: float) -> float:
 
 func _physics_process(delta: float) -> void:
 	_invuln_timer = maxf(_invuln_timer - delta, 0.0)
+	if shield_timer > 0.0:
+		shield_timer -= delta
+		if shield_timer <= 0.0:
+			set_shield(0.0)
+	EndlessPerks.tick(self, delta)
 	_granted_timer = maxf(_granted_timer - delta, 0.0)
 	if _revive_t > 0.0:
 		_revive_t = maxf(_revive_t - delta, 0.0)
@@ -241,6 +248,7 @@ func _tick_regen(delta: float) -> void:
 
 ## Yetenek olayları (Game çağırır)
 func on_wave_start() -> void:
+	EndlessPerks.on_wave_start(self)
 	if character:
 		for a in character.abilities:
 			a.on_wave_start(self)
@@ -248,6 +256,7 @@ func on_wave_start() -> void:
 
 func on_wave_end() -> void:
 	set_shield(0.0)
+	shield_timer = 0.0
 	if actions:
 		actions.on_wave_end()
 	if character:
@@ -258,6 +267,7 @@ func on_wave_end() -> void:
 func _on_enemy_killed(enemy: Enemy, _pos: Vector2) -> void:
 	if kill_heal > 0.0 and not is_dead:
 		heal(kill_heal)
+	EndlessPerks.on_kill(self)
 	if character and not is_dead:
 		for a in character.abilities:
 			a.on_enemy_killed(self, enemy)
@@ -338,7 +348,7 @@ func take_damage(amount: float, crowd: bool = false) -> void:
 	if randf() * 100.0 < stats.get_capped(&"dodge"):
 		Fx.text(global_position + Vector2(0, -60), tr("HUD_DODGE"), Color("9fd8ff"))
 		return
-	amount = maxf(1.0, roundf(amount * armor_multiplier(stats.armor)))
+	amount = maxf(1.0, roundf(amount * armor_multiplier(stats.armor) * EndlessPerks.taken_mult()))
 	if shield > 0.0:
 		var absorbed := minf(shield, amount)
 		set_shield(shield - absorbed)
@@ -364,6 +374,12 @@ func take_damage(amount: float, crowd: bool = false) -> void:
 		Fx.text(global_position + Vector2(0, -90), tr("ITEM_VACCINE_PROC"), Color("7ad07a"), true)
 		Events.player_health_changed.emit(hp, max_hp)
 		print("[Vlys] Zombi Aşısı: yeniden kalkıldı")
+		return
+	if hp <= 0.0 and EndlessPerks.try_last_breath(self):   # Sonsuz Perki: Son Nefes
+		hp = 1.0
+		_granted_timer = 2.0
+		Fx.text(global_position + Vector2(0, -90), tr("PERK_LAST_BREATH"), Color("ffd84a"), true)
+		Events.player_health_changed.emit(hp, max_hp)
 		return
 	if hp <= 0.0:
 		is_dead = true
