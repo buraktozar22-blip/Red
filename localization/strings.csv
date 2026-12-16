@@ -413,7 +413,7 @@ SHELTER_LEVEL,Level {n}/{m},Seviye {n}/{m}
 SHELTER_BUILD,Build ({c} gems),Kur ({c} elmas)
 SHELTER_MAXED,MAX,MAKS
 SHELTER_WORKSHOP,Workshop,Atölye
-SHELTER_WORKSHOP_DESC,+1 weapon slot (up to 6).,+1 silah yuvası (en fazla 6).
+SHELTER_WORKSHOP_DESC,+1 weapon slot (up to 5).,+1 silah yuvası (en fazla 5).
 SHELTER_INFIRMARY,Infirmary,Revir
 SHELTER_INFIRMARY_DESC,+2 max health per level.,Seviye başına +2 maks can.
 SHELTER_ARMORY,Armory,Cephanelik
@@ -811,3 +811,4 @@ SYN_PIECE,COMBO PIECE: {n} {a}/{b},KOMBO PARÇASI: {n} {a}/{b}
 SYN_CHAR_LINE,Combo {n}: {r} → {d},Kombinasyon {n}: {r} → {d}
 SYN_ACTIVE_TAG,ACTIVE,AKTİF
 SYN_RITE_PROC,SOUL BLAST!,RUH PATLAMASI!
+POOL_CHAR_LINE,"Weapon pool: {m} melee + {r} ranged · {s} slots","Silah havuzu: {m} yakın + {r} ateşli · {s} slot"

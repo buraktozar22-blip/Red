@@ -119,4 +119,6 @@
 - Bitti: karakter kombinasyonları (her karaktere özel: meslek silahı + silah + eşya; src/synergy/synergy.gd, docs/TASARIM.md "Karakter kombinasyonları"). Test: --synergy-test, --combo-banner.
 - Her kaydırmalı ekranda buton/kart üstünden sürükleyince kaydırma (src/autoload/drag_scroll.gd, DragScroll; buton basılmış sayılmaz).
 - Mağaza sıkışık düzen (2 satır kart + dolu silah şeridi: küçük resim/yazı, eşya listesi 2 satır, kart üstünden kaydırma). Test: --shop-screen.
+- Bitti: karakter silah havuzları (WeaponDB.POOLS, her karakter yalnızca kendi 12-13 silahı; mağaza/başlangıç/sandık) + slot tavanı 5
+  + denge (5 slot telafisi ×1,15, yakın +%10 hasar/menzil, alev ×0,85, taarruz/SMG ×0,90; docs/TASARIM.md "Karakter silah havuzları").
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

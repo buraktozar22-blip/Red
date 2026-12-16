@@ -428,3 +428,13 @@ Dikenli Eldiven: yakın +%20, her 3. yakın vuruş nakavt).
 Görünürlük: karakter seçiminde tarif + güç; HUD "KASAPHANE 2/3 · eksik: ..." / "» KASAPHANE AKTİF"; mağaza kartında altın
 "» KOMBO PARÇASI 2/3"; tamamlanınca ortada büyük bildirim (mağazada anında, sandıktan tamamlanırsa dalga başında); duraklatmada liste.
 Test: --synergy-test (etkin), --combo-banner.
+
+## Karakter silah havuzları (Aralık 2026, kullanıcı onaylı)
+- Her karakter yalnızca kendi 12–13 silahlık havuzundan silah bulur: mağaza, başlangıç silahı, Boss Sandığı (WeaponDB.POOLS).
+  Amaç: herkes ateşli silah / alev makinesi almasın, her karakter kendi oyun tarzıyla oynansın.
+- Alev Makinesi yalnızca Mühendis, Eski Asker, Kimyager'de. Kasap ve Boksör yalnızca yakın dövüş (12 yakın silah).
+- Silah slotu en fazla 5 (eskiden 6). Atölye (Sığınak) +1, ama tavan 5 -> Kurye/Mühendis 4->5.
+- Denge: 6->5 slot kaybı (-%17 silah gücü) için taban 5 slotlu karakterlerde silah hasarı ×1,15 (WeaponDB.SLOT_COMPENSATION).
+  Yakın dövüş hasar ×1,10 ve menzil ×1,10; Alev Makinesi ×0,85, Taarruz Tüfeği ve SMG ×0,90 (WeaponDB.FAMILY_DAMAGE).
+  Net: yakın dövüş buildleri ~%5 güçlü, çoğu ateşli build ~%4 zayıf, alev/tüfek/SMG ağırlıklı build ~%10-19 zayıf.
+  Boss canı ölçülen hasara göre ayarlandığı için boss süreleri değişmez. Daha çok birleştirme (tier yükseltme) olur.

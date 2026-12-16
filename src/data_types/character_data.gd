@@ -20,7 +20,7 @@ enum Unlock { NONE, BEST_WAVE, TOTAL_KILLS, WINS, WIN_DANGER, CHARS_WON }
 @export var ranged_damage_multiplier: float = 1.0 ## Asker: 1.25
 @export var can_use_melee: bool = true
 @export var can_use_ranged: bool = true
-@export_range(1, 6) var max_weapon_slots: int = 6
+@export_range(1, 5) var max_weapon_slots: int = 5
 @export var ranged_attack_speed_bonus: float = 0.0  ## Eski Asker: ateşli silahlarda +% saldırı hızı
 @export var ranged_crit_bonus: float = 0.0          ## Eski Asker: ateşli silahlarda +% kritik
 @export var crit_chance_multiplier: float = 1.0     ## Doktor: 0.5

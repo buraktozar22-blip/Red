@@ -170,6 +170,12 @@ func _update_info() -> void:
 	if syn != "":   # karakterin kombinasyonu: parçalar + 3/3 gücü
 		text += "\n» " + tr("SYN_CHAR_LINE").format({"n": tr(Synergy.name_key(syn)).to_upper(),
 				"r": Synergy.recipe_text(syn), "d": tr(Synergy.desc_key(syn))})
+	var pool := WeaponDB.families_for(_selected, true)
+	var melee := 0
+	for f in pool:
+		if WeaponDB.is_melee_family(f):
+			melee += 1
+	text += "\n» " + tr("POOL_CHAR_LINE").format({"m": melee, "r": pool.size() - melee, "s": _selected.max_weapon_slots})
 	if not unlocked:
 		text += "\n" + tr("LOCKED") + " - " + CharacterDB.unlock_text(_selected)
 	_info.text = text

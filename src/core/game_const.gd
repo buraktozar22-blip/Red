@@ -30,7 +30,7 @@ const TEST_START_WEAPONS := [["pistol", 1], ["machete", 1], ["molotov", 1], ["ba
 const TEST_UNLOCK_ALL := false   ## true: tüm kilitler açık (oyunda: Başarımlar > Test anahtarı)
 
 # ---------------- Kurallar ----------------
-const MAX_WEAPONS := 6
+const MAX_WEAPONS := 5
 const MAX_TIER := 4
 
 # ---------------- Nadirlik / tier ----------------

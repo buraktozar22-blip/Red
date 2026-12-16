@@ -67,7 +67,10 @@ func effective_range() -> float:
 	var bonus := player.stats.attack_range
 	if data.is_melee():
 		bonus *= 0.5   # yakın dövüş menzil statından yarı yararlanır
-	return maxf((data.attack_range + bonus) * player.range_multiplier, 40.0)
+	var r := (data.attack_range + bonus) * player.range_multiplier
+	if data.is_melee():
+		r *= WeaponDB.MELEE_RANGE_MULT   # havuz dengesi: yakın dövüş biraz daha uzun
+	return maxf(r, 40.0)
 
 
 func effective_cooldown() -> float:
@@ -88,6 +91,7 @@ func base_damage() -> float:
 	if WeaponDB.is_signature_of(String(data.family), player.character):
 		pct += WeaponDB.SIGNATURE_BONUS   # mesleğin imza silahı
 	var dmg := (data.base_damage + stat * data.stat_scaling) * (1.0 + pct / 100.0) * mult * player.damage_mult_bonus * EndlessPerks.damage_mult()
+	dmg *= WeaponDB.damage_mult(String(data.family), player.character)   # aile dengesi + 5 slot telafisi
 	return maxf(dmg, 1.0)
 
 
