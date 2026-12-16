@@ -79,6 +79,11 @@ func _ready() -> void:
 		for w in GameConst.TEST_START_WEAPONS:
 			if w[0] in allowed and RunState.has_weapon_slot():
 				RunState.weapons.append({"family": w[0], "tier": w[1]})
+		for f in allowed:   # havuzlar: test silahlarının çoğu havuzda yoksa havuzdan tamamla (test gücü eskisi gibi ~4 silah)
+			if RunState.weapons.size() >= mini(4, RunState.max_weapon_slots()):
+				break
+			if not RunState.weapons.any(func(w: Dictionary) -> bool: return w["family"] == f):
+				RunState.weapons.append({"family": f, "tier": 1})
 		if RunState.weapons.is_empty():
 			RunState.weapons.append({"family": RunState.get_character().starting_weapon_options[0], "tier": 1})
 	if RunState.wave == 1 and not RunState.resumed and not RunState.boosts_applied:   # Market takviyeleri
