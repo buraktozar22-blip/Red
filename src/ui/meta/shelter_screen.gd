@@ -331,6 +331,9 @@ func _store() -> Control:
 		var st := _starter_card()
 		st.custom_minimum_size.x = 656
 		v.add_child(st)
+	var dr := _drone_card()
+	dr.custom_minimum_size.x = 656
+	v.add_child(dr)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 12)
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -381,6 +384,62 @@ func _starter_card() -> Control:
 	box.add_child(UiKit.label(tr("STARTER_ONCE"), 15, Color("ffb070")))
 	box.add_child(_price_button(Products.STARTER, Color("c8501e")))
 	return p
+
+
+## Savaş Dronu (gerçek parayla, kalıcı): çizim + açıklama + Play fiyatı / SAHİPSİN
+func _drone_card() -> Control:
+	var col := Color("ff5a3c")
+	var p := card(col)
+	p.custom_minimum_size = Vector2(400, 220)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	p.add_child(row)
+	var art := _DroneArt.new()
+	art.custom_minimum_size = Vector2(170, 170)
+	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(art)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 4)
+	row.add_child(box)
+	var t := UiKit.label(tr("DRONE_TITLE"), 26, Color("ffb09a"), HORIZONTAL_ALIGNMENT_LEFT)
+	t.add_theme_font_override("font", UiFonts.STENCIL)
+	box.add_child(t)
+	var d := UiKit.label(tr("DRONE_DESC"), 16, Color("e8e0f0"), HORIZONTAL_ALIGNMENT_LEFT)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(d)
+	if CompanionDrone.owned():
+		box.add_child(UiKit.label(tr("DRONE_OWNED"), 22, Color("8fe03a")))
+	else:
+		box.add_child(_price_button(Products.DRONE, Color("b8401e")))
+	return p
+
+
+## Market kartı için dron çizimi (oyundakiyle aynı dil, büyük)
+class _DroneArt extends Control:
+	var _t := 0.0
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+	func _draw() -> void:
+		var c := size / 2.0 + Vector2(0, sin(_t * 3.0) * 4.0)
+		var k := minf(size.x, size.y) / 70.0
+		draw_circle(c, 30.0 * k, Color(1, 0.35, 0.2, 0.07))
+		for s in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			var tip: Vector2 = c + Vector2(s.x * 24.0, s.y * 13.0) * k
+			draw_line(c, tip, Color("111317"), 6.0 * k, true)
+			draw_line(c, tip, Color("2a2e35"), 3.5 * k, true)
+			draw_set_transform(tip + Vector2(0, -4) * k, 0.0, Vector2(1.0, 0.32))
+			draw_circle(Vector2.ZERO, 13.0 * k, Color(0.75, 0.8, 0.85, 0.22))
+			var sp: float = _t * 30.0 + s.x
+			draw_line(Vector2(cos(sp), sin(sp)) * -13.0 * k, Vector2(cos(sp), sin(sp)) * 13.0 * k, Color(0.9, 0.95, 1.0, 0.6), 2.0 * k, true)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		draw_circle(c, 13.0 * k, Color("101215"))
+		draw_circle(c, 11.0 * k, Color("3a4049"))
+		draw_circle(c + Vector2(-3, -4) * k, 5.0 * k, Color("5b636e"))
+		draw_circle(c + Vector2(0, 4) * k, 5.5 * k, Color(0.08, 0.02, 0.02))
+		draw_circle(c + Vector2(0, 4) * k, 3.6 * k, Color(1.0, 0.22, 0.15, 0.7 + 0.3 * sin(_t * 6.0)))
 
 
 func _pass_card() -> Control:

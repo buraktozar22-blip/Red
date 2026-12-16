@@ -123,7 +123,7 @@ static func reaper_frac(n: int) -> float:
 # ---------------- Etkiler ----------------
 
 static func damage_mult() -> float:
-	return pow(DAMAGE, stacks("power"))
+	return pow(DAMAGE, stacks("power")) * CompanionDrone.damage_mult()
 
 
 static func speed_mult() -> float:
@@ -136,7 +136,7 @@ static func hp_mult() -> float:
 
 ## Alınan hasar çarpanı (zırhtan sonra): Kemik Zırh × Sertleşme
 static func taken_mult() -> float:
-	return _bone(stacks("bone")) * maxf(pow(HARDEN_DR, RunState.harden), HARDEN_DR_MIN)
+	return _bone(stacks("bone")) * maxf(pow(HARDEN_DR, RunState.harden), HARDEN_DR_MIN) * CompanionDrone.taken_mult()
 
 
 static func material_bonus() -> float:

@@ -735,7 +735,7 @@ GEM_PACK,{n} gems,{n} elmas
 MARKET_TAB_OUTFITS,OUTFITS,KIYAFETLER
 MARKET_TAB_STORE,STORE,MAĞAZA
 MARKET_OUTFIT_INFO,"Outfits are cosmetic only (no power). Pick a survivor, then buy or wear an outfit.","Kıyafetler yalnızca görseldir (güç vermez). Karakter seç, kıyafeti al ya da giy."
-MARKET_STORE_INFO,"Payments are handled by Google Play. Outfits and gems never make the ranking unfair: power comes from playing.","Ödemeler Google Play üzerinden yapılır. Kıyafetler güç vermez; sıralamada güç oynayarak kazanılır."
+MARKET_STORE_INFO,"Payments are handled by Google Play. Outfits are cosmetic only; the Combat Drone gives in-run power.","Ödemeler Google Play üzerinden yapılır. Kıyafetler yalnızca görünüştür; Savaş Dronu oyunda güç verir."
 SKIN_DEFAULT,Default,Varsayılan
 SKIN_ALT,Spare Outfit,Yedek Kıyafet
 SKIN_ELITE,Elite Suit,Elit Takım
@@ -779,3 +779,6 @@ PERK_GREED,Scavenger,Leşçi
 PERK_GREED_DESC,Materials +,Malzeme +
 PERK_BOSS_SHIELD,BOSS DOWN: SHIELD!,BOSS DÜŞTÜ: KALKAN!
 HARDEN_INFO,"HARDEN Lv {lv} · +{hp}% max HP, -{dr}% damage taken (stacks)","SERTLEŞME Sv {lv} · +%{hp} maks can, alınan hasar -%{dr} (birikir)"
+DRONE_TITLE,COMBAT DRONE,SAVAŞ DRONU
+DRONE_DESC,"Flies beside you forever and lasers the nearest zombie. +25% damage, -20% damage taken; in Endless Mode its support grows every wave (up to 4x).","Hep yanında uçar, en yakın zombiye lazer atar. +%25 hasar, -%20 alınan hasar; Sonsuz Mod'da desteği her dalga büyür (4 kata kadar)."
+DRONE_OWNED,✔ OWNED — active in every run,✔ SAHİPSİN — her run'da yanında

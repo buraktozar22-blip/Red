@@ -408,3 +408,7 @@ Hedef: ortalama oyuncu 30-40, iyi 45-55, çok iyi + şanslı build 65-70 (gerçe
 - **Sertleşme** (mağaza, yalnızca sonsuz): seviye başına maks can +%8, alınan hasar ×0,96 (en az ×0,40); fiyat (70+10·e)·1,35^seviye.
 - **Boss sonrası kalkan**: sonsuz boss ölünce sonraki dalga maks canın %60'ı kadar kalkanla başlar (10 sn).
 Test: --perk-screen, --shop-screen; denge: --balance=kite_smart --endless-probe --test-levels=N, eski durum için --no-perks.
+- **Savaş Dronu** (gerçek parayla, Play `companion_drone`, ₺199, kalıcı; src/player/companion_drone.gd): yanında uçar, 0,45 sn'de bir
+  en yakın zombiye lazer (düz hasar + normal zombi canının %4'ü). Destek: hasar ×1,25, alınan hasar ×0,80; Sonsuz Mod'da her dalga
+  ×1,035 / ×0,965 büyür (tavan ×4 / ×0,25). Gereken güç dalga başına ~×1,135 arttığı için bu formülle sahibine ~+8..+11 dalga
+  (tavan çok iyi oyuncunun sonsuza gitmesini engeller). Market metni dürüst: "Savaş Dronu oyunda güç verir".

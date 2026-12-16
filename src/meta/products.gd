@@ -3,6 +3,7 @@ extends RefCounted
 ## Gerçek parayla satılan ürünler (Google Play, hepsi "inapp" türü). Play Console'da AYNI kimliklerle açılmalı:
 ##   remove_ads    tek seferlik (tüketilmez)  Reklamları Kaldır + bir kez 300 elmas + rozet
 ##   starter_pack  tek seferlik (tüketilmez)  600 elmas + "Kıyamet Kuryesi" kıyafeti + 2 Canlanma Kiti
+##   companion_drone tek seferlik (tüketilmez) Savaş Dronu (kalıcı yardımcı, src/player/companion_drone.gd)
 ##   season_pass   tüketilir (her sezon yeniden alınır) Sezon Bileti premium hattı (o ay)
 ##   gems_200 / gems_550 / gems_1200 / gems_3000  tüketilir  elmas paketleri
 ## Fiyatlar Play Console'dan gelir (ülkeye göre). Ödül verme tek yer: grant(). Aynı satın alma jetonu iki kez
@@ -11,6 +12,7 @@ extends RefCounted
 const REMOVE_ADS := "remove_ads"
 const STARTER := "starter_pack"
 const PASS := "season_pass"
+const DRONE := "companion_drone"
 const GEMS := {"gems_200": 200, "gems_550": 550, "gems_1200": 1200, "gems_3000": 3000}
 const GEM_BONUS := {"gems_200": 0, "gems_550": 10, "gems_1200": 20, "gems_3000": 50}   ## % ekstra (etikette)
 const STARTER_GEMS := 600
@@ -23,7 +25,7 @@ const STARTER_OFFER_HOURS := 48
 
 
 static func all_ids() -> PackedStringArray:
-	var out := PackedStringArray([REMOVE_ADS, STARTER, PASS])
+	var out := PackedStringArray([REMOVE_ADS, STARTER, PASS, DRONE])
 	for id: String in GEMS:
 		out.append(id)
 	return out
@@ -63,6 +65,8 @@ static func grant(id: String, token: String = "") -> void:
 				SaveManager.meta["boosts"] = b
 		PASS:
 			SeasonPass.set_premium()
+		DRONE:
+			SaveManager.meta["drone"] = true
 		_:
 			if GEMS.has(id):
 				SaveManager.add_gems(int(GEMS[id]))

@@ -151,6 +151,8 @@ func _ready() -> void:
 	intermission.continue_pressed.connect(_on_intermission_continue)
 	intermission.secondary_pressed.connect(_on_intermission_secondary)
 
+	if CompanionDrone.owned():   # Market: Savaş Dronu (gerçek parayla)
+		CompanionDrone.spawn(player)
 	boss_chest_screen = BossChestScreen.new()
 	$UI.add_child(boss_chest_screen)
 	$UI.move_child(boss_chest_screen, shop.get_index() + 1)

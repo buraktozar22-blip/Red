@@ -11,6 +11,7 @@ Kimlikler (Product ID) **birebir aynı** yazılmalı; hepsi "In-app product" (ab
 | Product ID | Ad (örnek) | Önerilen fiyat (TR) | Tür (kodda) |
 |---|---|---|---|
 | `remove_ads` | Reklamları Kaldır (+300 elmas) | **₺149,99** (ABD $4,99) | tüketilmez (bir kez) |
+| `companion_drone` | Savaş Dronu (kalıcı yardımcı; Sonsuz Mod'da ~+10 dalga) | **₺199** (ABD ~$5,99) | tüketilmez (bir kez) |
 | `starter_pack` | Başlangıç Paketi | ₺49,99 | tüketilmez (bir kez) |
 | `season_pass` | Sezon Bileti (Premium) | ₺80–100 | tüketilir (her ay yeniden alınır) |
 | `gems_200` | 200 Elmas | ₺25 | tüketilir |
