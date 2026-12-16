@@ -1,7 +1,7 @@
 extends Control
 ## Ana menü (zombi kıyameti teması). Tamamı koddan kurulur:
 ##   MenuBackground (kızıl ay, yıkık şehir, sisten gelen sürü, ay ışığında tüfekli hayatta kalan)
-##   Dikey düzen: üstte elmas / en iyi dalga göstergeleri, ayın önünde TitleLogo ("ROTWAVE"),
+##   Dikey düzen: üstte elmas / en iyi dalga göstergeleri, ayın önünde TitleLogo ("REDHORDE"),
 ##   altta (başparmak bölgesi) [Devam Et] + OYNA + haftalık + 3x2 kutucuklar, en altta REKLAMLARI KALDIR
 ## Akış: OYNA -> Hayatta Kalan seçimi -> Tehlike Kademesi seçimi -> Başlangıç silahı -> oyun.
 

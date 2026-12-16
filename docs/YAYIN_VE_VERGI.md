@@ -41,9 +41,9 @@ yalnızca Google / banka / muhasebeci ile paylaşılır.
 
 ## 6. Açık eksikler (hesap açılınca hepsini hatırlat)
 - [ ] Supabase'de ülke sütunu SQL'ini çalıştır (docs/SIRALAMA.md) — "Ülkem" sıralaması için.
-- [ ] AdMob'da uygulama adını "Rotwave: Zombie Arena" yap.
-- [ ] Play Console'da uygulamayı paket adı `com.rotwave.zombiearena` ile oluştur (sonradan değişmez).
+- [ ] AdMob'da uygulama adını "Redhorde: Zombie Arena" yap.
+- [ ] Play Console'da uygulamayı paket adı `com.redhorde.zombiearena` ile oluştur (sonradan değişmez).
 - [ ] Yayın öncesi 3 eksik: lisanslar ekranı, gizlilik politikası sayfası, takma ad küfür filtresi.
 - [ ] Firebase Analytics (oyuncu kalma oranı / gelir ölçümü; reklam kampanyasından önce).
 - [ ] İsteğe bağlı: Meta SDK (Instagram/Facebook reklamı verilecekse), TikTok ölçümü.
-- [ ] Reklam testi: ilk hafta Google Ads, günde ~₺350-500 (videolar: Rotwave_Ad_*).
+- [ ] Reklam testi: ilk hafta Google Ads, günde ~₺350-500 (videolar: Redhorde_Ad_*).

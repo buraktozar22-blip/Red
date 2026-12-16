@@ -5,13 +5,15 @@
 - Her push'tan sonra `.github/workflows/web-build.yml` çalışır, oyunu Web'e export edip `gh-pages` dalına yayınlar.
 - Push sonrası Actions çalışmasının başarılı bittiğini kontrol et (`gh api repos/glorks111/vlys/actions/runs?per_page=1`),
   başarısızsa logdaki hatayı düzelt, sonra yanıtının sonunda linki ver:
-  **https://glorks111.github.io/vlys/**  (APK: https://glorks111.github.io/vlys/rotwave.apk)
+  **https://glorks111.github.io/vlys/**  (APK: https://glorks111.github.io/vlys/redhorde.apk)
 - Web export tek iş parçacıklı (thread_support=false) yapılır; GitHub Pages COOP/COEP başlığı vermediği için gerekli.
 
 ## Proje
-- Oyunun adı: **Rotwave: Zombie Arena** (repo/link adı Vlys olarak kaldı). Paket: com.rotwave.zombiearena.
-  (2026-12: eski ad "Deadwave" Google Play'de "Deadwave: Zombie Defense" ve Steam'de "DEADWAVE" zombi oyunlarıyla çakıştığı
-  için değiştirildi; logo/simge/açılış tools/gen_icon.py ile yeniden üretildi. Test imza anahtarının iç adları "deadwave" kaldı.)
+- Oyunun adı: **Redhorde: Zombie Arena** (logoda tek kelime REDHORDE; repo/link adı Vlys olarak kaldı). Paket: com.redhorde.zombiearena.
+  (Ad geçmişi: "Deadwave" Play/Steam'deki zombi oyunlarıyla, "Rotwave" itch.io'daki bir oyunla çakıştı -> 2026-12 Redhorde.
+  Marka görseli kullanıcının: marketing/brand/redhorde_key_art.png; simge/açılış tools/make_brand.py ile üretilir
+  (simge = görselin yazısız üst kısmı, açılış = tamamı). Play Store simgesi marketing/brand/store_icon_512.png.
+  Test imza anahtarının iç adları "deadwave" kaldı.)
 - Godot 4.5+, GDScript, Android hedefli 2D arena roguelite. Mimari için README.md'ye bak.
 - Kullanıcı Türkçe konuşuyor; yanıtlar Türkçe.
 - Aşama aşama ilerlenir; her aşamanın sonunda kullanıcının onayı beklenir.
@@ -39,7 +41,7 @@
   ses/müzik (tools/gen_audio.py ile sentez; Sfx kayıt defteri, GameAudio olay yönetmeni, hitstop, titreşim).
 - Bitti: ilk 60 saniye eğitimi (src/ui/tutorial; ilk OYNA basışında, Ayarlar > Eğitim > OYNA ile tekrar; test: --tutorial).
 - Bitti: performans (SpriteBaker atlası: zombi/kristal/zemin detayı tek dokuda; Grafik Otomatik/Yüksek/Düşük,
-  FPS göstergesi; Web ölçüm: ?play&test-wave=8&perf&fps). CI release APK üretir (gradle'sız; test imza anahtarı Actions önbelleğinde, repoda değil; simge+açılış: tools/gen_icon.py -> icon.png, assets/icons, assets/splash.png; menüyle aynı kan ayı/silüet dili).
+  FPS göstergesi; Web ölçüm: ?play&test-wave=8&perf&fps). CI release APK üretir (gradle'sız; test imza anahtarı Actions önbelleğinde, repoda değil; simge+açılış: tools/make_brand.py -> icon.png, assets/icons, assets/splash.png).
 - Bitti: yeni boss sistemi (4 İtfaiyeci, 8 Asit Kusan, 12 Kasap Şefi, 16 Nekro-Parazit, 20 Kıyamet Lordu; sonsuzda 25/30/35... mutantlar,
   her 4.'sü ikili). Boss dalgası 2 aşamalı: önce normal süre + normal zombiler, süre bitince boss gelir ve sayaç durur;
   4/8'de boss aşamasında çok az zombi, diğerlerinde normal oran. Boss ölünce 2 sn kutlama + Boss Sandığı.
@@ -88,7 +90,7 @@
   (src/meta/cosmetics.gd; Market > KIYAFETLER / MAĞAZA). Play Console ürün kimlikleri: docs/SATIN_ALMA.md.
   Test: --iap-test --iap-auto=ID, --pass-xp=N --pass-premium --pass-test, --skin=ID, --all-skins, --starter-offer.
 - Kullanıcı edinme reklamları (docs/REKLAM_KAMPANYASI.md): oynanabilir reklam marketing/playable/index.html (tek dosya HTML5,
-  CI -> /playable/, rotwave_playable_google.zip (ExitApi), rotwave_playable_mraid.html; tools/build_playable.py),
+  CI -> /playable/, redhorde_playable_google.zip (ExitApi), redhorde_playable_mraid.html; tools/build_playable.py),
   video reklamlar TR/EN 15/30 sn 9:16-16:9-1:1 (scratchpad vid/ad.py + adplan.py; repoda değil, kullanıcıya dosya olarak verildi).
 - Kullanıcı APK test reklamlarını onayladı: data/ads/admob.cfg test_mode=false (GERÇEK reklamlar).
 - Bitti: Tehlike 1-8 (6 Mutasyon: mor auralı mutant zombi; 7 Kuşatma: iki yönden sürü + hızlı boss; 8 Son Gün: iyileşme -%35 +
