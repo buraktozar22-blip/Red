@@ -782,3 +782,32 @@ HARDEN_INFO,"HARDEN Lv {lv} · +{hp}% max HP, -{dr}% damage taken (stacks)","SER
 DRONE_TITLE,COMBAT DRONE,SAVAŞ DRONU
 DRONE_DESC,"Flies beside you forever and lasers the nearest zombie. +25% damage, -20% damage taken; in Endless Mode its support grows every wave (up to 4x).","Hep yanında uçar, en yakın zombiye lazer atar. +%25 hasar, -%20 alınan hasar; Sonsuz Mod'da desteği her dalga büyür (4 kata kadar)."
 DRONE_OWNED,✔ OWNED — active in every run,✔ SAHİPSİN — her run'da yanında
+SYN_EXPRESS,Express,Ekspres
+SYN_HOSPITAL,Field Hospital,Sahra Hastanesi
+SYN_RIOT,Riot Squad,Çevik Kuvvet
+SYN_RITE,Dark Rite,Karanlık Ayin
+SYN_HARVEST,Harvest Time,Hasat Zamanı
+SYN_STREET,Street Style,Sokak Stili
+SYN_BLASTING,Blasting,Patlatma
+SYN_HUNT,Hunting Party,Av Partisi
+SYN_RING,The Ring,Ring
+SYN_BUTCHERY_DESC,Bleed damage ×2; a bleeding zombie that dies spreads bleed to those nearby.,Kanama hasarı ×2; kanayan zombi ölünce kanama yakındakilere bulaşır.
+SYN_MECHANIC_DESC,+1 turret every wave; turrets are 50% stronger.,Her dalga +1 taret; taretler %50 daha güçlü.
+SYN_MILITARY_DESC,Every 10th bullet pierces; firearms +15% attack speed.,Her 10. mermi delip geçer; ateşli silahlar +%15 saldırı hızı.
+SYN_ARSONIST_DESC,Burning zombies explode when they die.,Yanan zombiler ölünce patlar.
+SYN_EXPRESS_DESC,+25% attack speed while moving; pickup range +60%.,Hareket ederken +%25 saldırı hızı; toplama mesafesi +%60.
+SYN_HOSPITAL_DESC,Heal 8% of max HP every 8 s; overflow becomes a shield.,8 sn'de bir maks canın %8'i iyileşir; can doluysa fazlası kalkan olur.
+SYN_RIOT_DESC,Every 5th hit stuns for 1 s; frontal damage -15%.,Her 5. vuruş 1 sn sersemletir; önden gelen hasar -%15.
+SYN_RITE_DESC,Every 25 kills: a soul blast around you.,Her 25 öldürmede etrafına ruh patlaması.
+SYN_HARVEST_DESC,15% of melee hits deal double damage; materials +5%.,Yakın vuruşların %15'i çift hasar; malzeme +%5.
+SYN_STREET_DESC,2 dash charges; dashing through zombies hurts them.,2 kaçış hakkı; kaçış yolundaki zombiler hasar alır.
+SYN_BLASTING_DESC,Explosions 40% bigger and 30% stronger.,"Patlamalar %40 büyük, %30 güçlü."
+SYN_HUNT_DESC,"+35% damage to distant zombies, +20% to elites and bosses.","Uzaktaki zombilere +%35, elit ve boss'a +%20 hasar."
+SYN_RING_DESC,Melee damage +20%; every 3rd melee hit knocks out (throw + stun).,Yakın hasar +%20; her 3. yakın vuruş nakavt (fırlatır + sersemletir).
+SYN_HUD_ACTIVE,{n} ACTIVE,{n} AKTİF
+SYN_HUD_MISSING,missing: {list},eksik: {list}
+SYN_DONE,COMBO COMPLETE! {n},KOMBİNASYON TAMAM! {n}
+SYN_PIECE,COMBO PIECE: {n} {a}/{b},KOMBO PARÇASI: {n} {a}/{b}
+SYN_CHAR_LINE,Combo {n}: {r} → {d},Kombinasyon {n}: {r} → {d}
+SYN_ACTIVE_TAG,ACTIVE,AKTİF
+SYN_RITE_PROC,SOUL BLAST!,RUH PATLAMASI!

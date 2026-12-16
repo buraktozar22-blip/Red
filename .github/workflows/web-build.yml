@@ -536,6 +536,8 @@ jobs:
           xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 70 res://src/game/game.tscn -- --shop-screen --god --character=veteran --shot=$S/shop_endless.png@50 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
+            --fixed-fps 60 --quit-after 70 res://src/game/game.tscn -- --combo-banner --god --character=butcher --shot=$S/combo.png@50 2>&1 | grep "\[Vlys\]" || true
+          xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 70 res://src/game/game.tscn -- --pause-screen --test-t4 --god --character=butcher --shot=$S/pause.png@50 2>&1 | grep "\[Vlys\]" || true
           xvfb-run -a -s "-screen 0 720x1560x24" ~/godot/godot --rendering-driver opengl3 --resolution 720x1560 \
             --fixed-fps 60 --quit-after 150 res://src/game/game.tscn -- --ads --die-now --character=butcher --shot=$S/ad_revive.png@120 2>&1 | grep "\[Vlys\]" || true

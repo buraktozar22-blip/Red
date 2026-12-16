@@ -26,6 +26,8 @@ var ult_state: Dictionary = {}
 var _combo_t: float = 0.0
 var _dash_cd: float = 0.0
 var _dash_t: float = 0.0
+var _spare: int = 0              ## ek kaçış hakkı (Kaykaycı kombinasyonu: 2 hak)
+var _dash_hits: Dictionary = {}  ## bu atılmada vurulan zombiler (Sokak Stili)
 var _dash_dir: Vector2 = Vector2.RIGHT
 var _trail: Array = []   # {p, a}
 
@@ -87,14 +89,18 @@ func dash_cooldown_left() -> float:
 
 
 func try_dash() -> void:
-	if _dash_cd > 0.0 or not player.controls_enabled or player.is_dead:
+	if (_dash_cd > 0.0 and _spare <= 0) or not player.controls_enabled or player.is_dead:
 		return
 	var dir := player.get_input_direction()
 	if dir.length() < 0.2:
 		dir = player.velocity.normalized() if player.velocity.length() > 20.0 else Vector2(player.visual.facing, 0.0)
 	_dash_dir = dir.normalized()
 	_dash_t = DASH_TIME
-	_dash_cd = DASH_COOLDOWN * (player.character.dash_cooldown_multiplier if player.character else 1.0)
+	_dash_hits.clear()
+	if _dash_cd > 0.0:
+		_spare -= 1   # ek hak harcandı
+	else:
+		_dash_cd = DASH_COOLDOWN * (player.character.dash_cooldown_multiplier if player.character else 1.0)
 	player.grant_invulnerability(DASH_INVULN)
 	Sfx.play(&"dash")
 	DangerLog.once("dash", "[Vlys] Kaçış manevrası")
@@ -174,10 +180,14 @@ func _physics_process(delta: float) -> void:
 			try_dash()
 	if _dash_t > 0.0:
 		_dash_t -= delta
+		Synergy.dash_hit(player, _dash_hits)
 		_trail.append({"p": player.global_position, "a": 0.55})
 	if _dash_cd > 0.0:
 		_dash_cd = maxf(_dash_cd - delta, 0.0)
 		Events.dash_changed.emit(dash_ratio())
+	elif _spare < Synergy.dash_charges() - 1:   # ikinci hakkı doldur
+		_spare += 1
+		_dash_cd = DASH_COOLDOWN * (player.character.dash_cooldown_multiplier if player.character else 1.0)
 	if combo > 0:
 		_combo_t -= delta
 		if _combo_t <= 0.0:

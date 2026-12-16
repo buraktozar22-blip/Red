@@ -99,7 +99,7 @@ func refresh() -> void:
 			txt += "\n" + (tr("EVO_HINT_KNOWN").format({"item": Evolution.item_name(fam)}) if Evolution.is_known(fam) else tr("EVO_HINT_UNKNOWN"))
 		var sets := Synergy.sets_for_weapon(fam)
 		for id in sets:
-			txt += "  [%s %d/%d]" % [tr(Synergy.name_key(id)), Synergy.count(id), Synergy.NEED]
+			txt += "  » " + tr("SYN_PIECE").format({"n": tr(Synergy.name_key(id)), "a": Synergy.count(id), "b": Synergy.NEED})
 		_info.text = txt
 		_sell.visible = allow_actions
 		_merge.visible = allow_actions

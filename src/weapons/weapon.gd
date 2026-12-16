@@ -77,7 +77,7 @@ func effective_cooldown() -> float:
 	var mult := player.fire_rate_mult
 	if player.hp < player.max_hp * 0.3 and RunState.item_tag_count("adrenaline") > 0:
 		mult *= 2.0   # Adrenalin İğnesi
-	return maxf(data.cooldown / maxf(1.0 + atk / 100.0, 0.2) / mult / EndlessPerks.speed_mult(), 0.04)
+	return maxf(data.cooldown / maxf(1.0 + atk / 100.0, 0.2) / mult / EndlessPerks.speed_mult() / Synergy.attack_speed_mult(data.is_melee(), player), 0.04)
 
 
 ## Kritik öncesi hasar

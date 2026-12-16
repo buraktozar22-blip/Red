@@ -591,6 +591,7 @@ func take_hit(info: HitInfo, flash: bool = true) -> bool:
 			info.amount = maxi(1, roundi(info.amount * 0.5))
 	if brain:
 		info.amount = maxi(1, roundi(info.amount * brain.damage_taken_mult()))
+	Synergy.modify_hit(self, info)   # karakter kombinasyonu (hasat / av / ring / çevik kuvvet)
 	var adapt := Adaptation.mult(info.source)   # sonsuz uyum: build'in ana hasar kaynağına direnç
 	if adapt < 1.0:
 		info.amount = maxi(1, roundi(info.amount * adapt))

@@ -412,3 +412,19 @@ Test: --perk-screen, --shop-screen; denge: --balance=kite_smart --endless-probe 
   en yakın zombiye lazer (düz hasar + normal zombi canının %4'ü). Destek: hasar ×1,25, alınan hasar ×0,80; Sonsuz Mod'da her dalga
   ×1,035 / ×0,965 büyür (tavan ×4 / ×0,25). Gereken güç dalga başına ~×1,135 arttığı için bu formülle sahibine ~+8..+11 dalga
   (tavan çok iyi oyuncunun sonsuza gitmesini engeller). Market metni dürüst: "Savaş Dronu oyunda güç verir".
+
+## Karakter kombinasyonları (Aralık 2026, kullanıcı onaylı)
+Eski 4 genel sinerji yerine her karakterin KENDİ kombinasyonu (src/synergy/synergy.gd COMBOS); düzen hep aynı:
+meslek silahı ★ + 1 silah + 1 eşya. Yalnızca seçili karakterinki sayılır.
+Kasap KASAPHANE (Satır+Pala+Bileği Taşı: kanama ×2, ölünce bulaşır) · Mühendis TAMİRCİ (Matkap+Çivi Tabancası+Takım Çantası:
+dalga başı taret %50 güçlü) · Eski Asker ASKERİ TEÇHİZAT (Taarruz Tüfeği+Pompalı+Silah Kemeri: her 10. mermi delici, ateşli +%15 hız) ·
+Kimyager KUNDAKÇI (Asit Püskürtücü+Molotof+Barut: yanan ölünce patlar) · Kurye EKSPRES (Sapan+Beyzbol Sopası+Koşu Ayakkabısı:
+hareket ederken +%25 hız, toplama +%60) · Doktor SAHRA HASTANESİ (Şırınga Tabancası+Dart+Sargı Bezi: 8 sn'de %8 can, fazlası kalkan) ·
+Polis ÇEVİK KUVVET (Şok Tabancası+Tabanca+Deri Yelek: her 5. vuruş sersemletir, önden -%15) · Tarikatçı KARANLIK AYİN (Ayin Hançeri+Kırbaç+
+Lanetli Kafatası: 25 öldürmede ruh patlaması) · Çiftçi HASAT ZAMANI (Dirgen+Tırpan+Yonca: yakın %15 çift hasar, malzeme +%5) ·
+Kaykaycı SOKAK STİLİ (Kaykay+Çivili Sopa+Enerji İçeceği: 2 kaçış hakkı, kaçış yolu hasarı) · Madenci PATLATMA (Kazma+Dinamit+Barut:
+patlama %40 büyük %30 güçlü) · Avcı AV PARTİSİ (Av Tüfeği+Arbalet+Dürbün: uzağa +%35, elit/boss +%20) · Boksör RİNG (Muşta+Çekiç+
+Dikenli Eldiven: yakın +%20, her 3. yakın vuruş nakavt).
+Görünürlük: karakter seçiminde tarif + güç; HUD "KASAPHANE 2/3 · eksik: ..." / "» KASAPHANE AKTİF"; mağaza kartında altın
+"» KOMBO PARÇASI 2/3"; tamamlanınca ortada büyük bildirim (mağazada anında, sandıktan tamamlanırsa dalga başında); duraklatmada liste.
+Test: --synergy-test (etkin), --combo-banner.

@@ -115,7 +115,8 @@
 - HATIRLAT: hesap açılınca ve para kazanmaya başlayınca docs/YAYIN_VE_VERGI.md listesini (W-8BEN, 20/B istisnası, ödeme bekletme,
   imza anahtarı yedeği) kullanıcıya madde madde hatırlat. Kullanıcı açıkça istedi.
 - Bitti: Sonsuz Perkleri (her 5 dalga) + Sertleşme (mağaza) + boss sonrası kalkan (docs/TASARIM.md "Sonsuz Mod güç artışı").
-- Bitti: Savaş Dronu (src/player/companion_drone.gd; Play ürünü `companion_drone`, ₺199, tüketilmez; Market > MAĞAZA kartı; hasar ×1,25 / alınan ×0,80, sonsuzda dalga başına %3,5 büyür, tavan ×4; ~+8..11 dalga). Test: --drone, --iap-test --iap-auto=companion_drone. SIRADAKİ: C) karakter kombinasyonları yeniden düzen (önce tasarım onayı).
+- Bitti: Savaş Dronu (src/player/companion_drone.gd; Play ürünü `companion_drone`, ₺199, tüketilmez; Market > MAĞAZA kartı; hasar ×1,25 / alınan ×0,80, sonsuzda dalga başına %3,5 büyür, tavan ×4; ~+8..11 dalga). Test: --drone, --iap-test --iap-auto=companion_drone.
+- Bitti: karakter kombinasyonları (her karaktere özel: meslek silahı + silah + eşya; src/synergy/synergy.gd, docs/TASARIM.md "Karakter kombinasyonları"). Test: --synergy-test, --combo-banner.
 - Her kaydırmalı ekranda buton/kart üstünden sürükleyince kaydırma (src/autoload/drag_scroll.gd, DragScroll; buton basılmış sayılmaz).
 - Mağaza sıkışık düzen (2 satır kart + dolu silah şeridi: küçük resim/yazı, eşya listesi 2 satır, kart üstünden kaydırma). Test: --shop-screen.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

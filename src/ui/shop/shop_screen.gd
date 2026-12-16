@@ -191,6 +191,56 @@ func _on_ad_reroll() -> void:
 	_refresh_all()
 
 
+## "» KOMBO PARÇASI: Kasaphane 2/3"
+func _piece_note(id: String) -> String:
+	return "» " + tr("SYN_PIECE").format({"n": tr(Synergy.name_key(id)), "a": Synergy.count(id), "b": Synergy.NEED})
+
+
+## Kombinasyon tamamlandı: ortada büyük bildirim (2,8 sn)
+func _combo_banner() -> void:
+	var id := Synergy.active_id()
+	var col := Synergy.color(id)
+	var p := PanelContainer.new()
+	var sb := UiKit.card_style(col, 0.0, 4, Color("17181c"))
+	sb.set_corner_radius_all(20)
+	sb.shadow_color = Color(col, 0.5)
+	sb.shadow_size = 24
+	sb.shadow_offset = Vector2.ZERO
+	sb.content_margin_left = 24
+	sb.content_margin_right = 24
+	sb.content_margin_top = 18
+	sb.content_margin_bottom = 18
+	p.add_theme_stylebox_override("panel", sb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.set_anchors_preset(Control.PRESET_CENTER)
+	var bw := minf(get_viewport_rect().size.x - 60.0, 640.0)
+	p.custom_minimum_size = Vector2(bw, 0)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	p.add_child(v)
+	var t := UiKit.label(tr("SYN_DONE").format({"n": tr(Synergy.name_key(id)).to_upper()}), 34, col.lightened(0.25))
+	t.add_theme_font_override("font", UiFonts.STENCIL)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.custom_minimum_size.x = bw - 48.0
+	v.add_child(t)
+	var d := UiKit.label(tr(Synergy.desc_key(id)), 20, Color.WHITE)
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.custom_minimum_size.x = bw - 48.0
+	v.add_child(d)
+	add_child(p)
+	p.reset_size()
+	p.position = (get_viewport_rect().size - p.size) / 2.0
+	p.pivot_offset = p.size / 2.0
+	p.scale = Vector2(0.6, 0.6)
+	Sfx.play(&"level_up", 0.0, 1.1)
+	Settings.vibrate(60)
+	var tw := p.create_tween()
+	tw.tween_property(p, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.6)
+	tw.tween_property(p, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(p.queue_free)
+
+
 func _on_harden() -> void:
 	if not RunState.spend_materials(EndlessPerks.harden_price()):
 		Sfx.play(&"deny")
@@ -210,6 +260,8 @@ func _on_buy(offer: Dictionary) -> void:
 		Sfx.play(&"deny")
 		return
 	Sfx.play(&"buy")
+	if Synergy.just_completed():
+		_combo_banner()
 	_offers.erase(offer)
 	RunState.shop_offers = _offers
 	_slots.selected = -1
@@ -300,7 +352,7 @@ func _make_card(offer: Dictionary) -> Control:
 		if WeaponDB.is_signature(String(data.family)):
 			notes.append("★ " + tr("WEAPON_SIGNATURE").format({"n": int(WeaponDB.SIGNATURE_BONUS)}))
 		for id in Synergy.sets_for_weapon(String(offer["family"])):
-			notes.append("★ %s %d/%d" % [tr(Synergy.name_key(id)), Synergy.count(id), Synergy.NEED])
+			notes.append(_piece_note(id))
 		if not ShopLogic.can_take_weapon(offer["family"], int(offer["tier"])):
 			can_buy = false
 			notes.append(tr("SHOP_NO_SLOT"))
@@ -317,7 +369,7 @@ func _make_card(offer: Dictionary) -> Control:
 			if line.strip_edges() != "":
 				rows.append([_item_row_icon(line), line])
 		for id in Synergy.sets_for_item(String(item.id)):
-			notes.append("★ %s %d/%d" % [tr(Synergy.name_key(id)), Synergy.count(id), Synergy.NEED])
+			notes.append(_piece_note(id))
 		var owned := int(RunState.items.get(String(item.id), 0))
 		if owned > 0:
 			notes.append(tr("SHOP_OWNED").format({"n": owned}))
@@ -366,7 +418,7 @@ func _make_card(offer: Dictionary) -> Control:
 	rb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(rb)
 	for n in notes:
-		var nl := UiKit.label(n, 13 if tight else 15, Color("ffb48a"), HORIZONTAL_ALIGNMENT_LEFT)
+		var nl := UiKit.label(n, 13 if tight else 15, UiKit.GOLD if n.begins_with("»") else Color("ffb48a"), HORIZONTAL_ALIGNMENT_LEFT)
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(nl)
 	# --- fiyat butonu (malzeme simgeli) ---

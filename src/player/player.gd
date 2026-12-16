@@ -113,7 +113,7 @@ func refresh_stats() -> void:
 		hp += max_hp - old_max   # maks can artınca mevcut can da artar
 	hp = minf(hp, max_hp)
 	move_speed_pct = stats.move_speed_pct
-	pickup_radius = base_pickup_radius * maxf(1.0 + stats.pickup_range / 100.0, 0.2)
+	pickup_radius = base_pickup_radius * maxf(1.0 + stats.pickup_range / 100.0, 0.2) * Synergy.pickup_mult()
 	if RunState.item_tag_count("auto_collect") > 0:   # Mıknatıslı Eldiven
 		pickup_radius = 5000.0
 	_recalculate_speed()
@@ -134,6 +134,7 @@ func _physics_process(delta: float) -> void:
 		if shield_timer <= 0.0:
 			set_shield(0.0)
 	EndlessPerks.tick(self, delta)
+	Synergy.tick(self, delta)
 	_granted_timer = maxf(_granted_timer - delta, 0.0)
 	if _revive_t > 0.0:
 		_revive_t = maxf(_revive_t - delta, 0.0)
@@ -304,7 +305,7 @@ func reset_for_wave(start_hp: float = -1.0) -> void:
 ## Düşmandan gelen hasar (temas / mermi): Polis kalkanı önden geleni azaltır
 func take_damage_from(amount: float, from: Vector2, crowd: bool = false) -> void:
 	if character and character.front_guard > 0.0 and (from.x - global_position.x) * visual.facing > 0.0:
-		amount *= 1.0 - character.front_guard
+		amount *= (1.0 - character.front_guard) * Synergy.front_guard_mult()
 		DangerLog.once("guard", "[Vlys] Polis kalkanı hasarı azalttı")
 	take_damage(amount, crowd)
 

@@ -153,6 +153,7 @@ func _ready() -> void:
 
 	if CompanionDrone.owned():   # Market: Savaş Dronu (gerçek parayla)
 		CompanionDrone.spawn(player)
+	Synergy.reset_run()
 	boss_chest_screen = BossChestScreen.new()
 	$UI.add_child(boss_chest_screen)
 	$UI.move_child(boss_chest_screen, shop.get_index() + 1)
@@ -211,6 +212,9 @@ func _start_wave() -> void:
 		hud.survive_banner(RunState.wave)
 	run_events.on_wave_start(RunState.wave, curse)
 	Synergy.on_wave_start(player)
+	if Synergy.just_completed():   # kombinasyon sandıktan / kayıttan tamamlandıysa burada duyurulur
+		var sid := Synergy.active_id()
+		hud.announce(tr("SYN_DONE").format({"n": tr(Synergy.name_key(sid)).to_upper()}) + "\n" + tr(Synergy.desc_key(sid)), Synergy.color(sid))
 	wave_manager.start_wave(RunState.wave)
 
 
@@ -509,6 +513,10 @@ func _apply_test_args() -> void:
 			RunState.perks = {"power": 1}
 			RunState.pending_perks = 1
 			(func() -> void: perk_screen.open()).call_deferred()
+		elif arg == "--combo-banner":   # CI ekran görüntüsü: mağazada kombinasyon tamamlandı bildirimi
+			(func() -> void:
+				shop.open()
+				shop._combo_banner()).call_deferred()
 		elif arg == "--chest-screen":   # CI ekran görüntüsü: Boss Sandığı seçim ekranı
 			RunState.boss_chests = 1
 			RunState.wave = maxi(RunState.wave, 12)

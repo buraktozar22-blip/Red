@@ -166,6 +166,10 @@ func _on_character_pressed(c: CharacterData) -> void:
 func _update_info() -> void:
 	var unlocked := CharacterDB.is_unlocked(_selected)
 	var text := "%s: %s%s" % [tr(_selected.name_key), tr(_selected.desc_key), _ult_text(_selected)]
+	var syn := Synergy.id_for(String(_selected.id))
+	if syn != "":   # karakterin kombinasyonu: parçalar + 3/3 gücü
+		text += "\n» " + tr("SYN_CHAR_LINE").format({"n": tr(Synergy.name_key(syn)).to_upper(),
+				"r": Synergy.recipe_text(syn), "d": tr(Synergy.desc_key(syn))})
 	if not unlocked:
 		text += "\n" + tr("LOCKED") + " - " + CharacterDB.unlock_text(_selected)
 	_info.text = text

@@ -242,18 +242,24 @@ func _build_actions() -> void:
 func _refresh_synergies() -> void:
 	if not RunState.is_active:
 		return
-	var lines: PackedStringArray = []
-	var any_active := false
-	for id in Synergy.IDS:
-		var n := Synergy.count(id)
-		if n <= 0:
-			continue
-		var done := n >= Synergy.NEED
-		any_active = any_active or done
-		lines.append("%s%s %d/%d" % ["★ " if done else "", tr(Synergy.name_key(id)), n, Synergy.NEED])
-	_syn_label.text = "\n".join(lines)
-	_syn_label.visible = not lines.is_empty()
-	_syn_label.add_theme_color_override("font_color", Color("ffd84a") if any_active else Color("d8d0e0"))
+	# Karakter kombinasyonu: "KASAPHANE 2/3 · eksik: Bileği Taşı" / tamamlanınca "★ KASAPHANE AKTİF"
+	var id := Synergy.active_id()
+	var n := Synergy.count(id) if id != "" else 0
+	var done := n >= Synergy.NEED
+	if id == "" or n <= 0:
+		_syn_label.visible = false
+		return
+	var name := tr(Synergy.name_key(id)).to_upper()
+	if done:
+		_syn_label.text = "» " + tr("SYN_HUD_ACTIVE").format({"n": name})
+	else:
+		var missing: PackedStringArray = []
+		for p in Synergy.pieces(id):
+			if not bool(p[1]):
+				missing.append(String(p[0]))
+		_syn_label.text = "%s %d/%d · %s" % [name, n, Synergy.NEED, tr("SYN_HUD_MISSING").format({"list": ", ".join(missing)})]
+	_syn_label.visible = true
+	_syn_label.add_theme_color_override("font_color", Color("ffd84a") if done else Color("d8d0e0"))
 
 
 ## Olay duyurusu (ortada büyük yazı) + isteğe bağlı hedef oku
