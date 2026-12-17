@@ -367,6 +367,14 @@ func _muzzle_length() -> float:
 func _draw() -> void:
 	if data == null:
 		return
+	var drawn := WeaponArt.art(data.family)
+	if drawn:   # çizilmiş resim: tutma noktası orijinde, resmin sağ ucu namlu ucunda
+		var g: Vector2 = WeaponArtGrips.GRIP.get(String(data.family), Vector2(0.15, 0.5))
+		var ts := Vector2(drawn.get_size())
+		var k2 := _muzzle_length() * ART_SCALE / maxf(ts.x * (1.0 - g.x), 1.0)
+		k2 = minf(k2, 36.0 * ART_SCALE / ts.y)   # dikey/ geniş resimler devleşmesin
+		draw_texture_rect(drawn, Rect2(-g.x * ts.x * k2, -g.y * ts.y * k2, ts.x * k2, ts.y * k2), false)
+		return
 	var art := WeaponArt.hand(data.family)
 	if art:   # çizim: tutma noktası orijinde, namlu ucu _muzzle_length kadar ileride
 		var grip := float(WeaponArtData.GRIP.get(String(data.family), 60))

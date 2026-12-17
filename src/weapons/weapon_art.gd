@@ -1,13 +1,18 @@
 class_name WeaponArt
 extends RefCounted
-## Silah çizimleri (tools/weapon_art/gen.js ile SVG'den üretilen PNG'ler).
-## ui/: arayüz (480x180), hand/: karakterin elinde (240x90, kalın dış çizgi). Yoksa null -> eski kod çizimi.
+## Silah resimleri. Yeni (ChatGPT ile çizilmiş, PropArt.ENABLED): assets/weapons/art/<aile>.png (hem arayüz hem el;
+## tutma noktası WeaponArtGrips). Eski (tools/weapon_art/gen.js SVG'den): ui/ (480x180), hand/ (240x90). Yoksa null -> kod çizimi.
 
 static var _cache := {}
 
 
+static func art(family: StringName) -> Texture2D:
+	return _load("res://assets/weapons/art/%s.png" % family) if PropArt.ENABLED else null
+
+
 static func ui(family: StringName) -> Texture2D:
-	return _load("res://assets/weapons/ui/%s.png" % family)
+	var a := art(family)
+	return a if a else _load("res://assets/weapons/ui/%s.png" % family)
 
 
 static func hand(family: StringName) -> Texture2D:
@@ -27,7 +32,7 @@ static func sprite(family: StringName, w: float) -> Node2D:
 		return null
 	var s := Sprite2D.new()
 	s.texture = tex
-	s.scale = Vector2.ONE * (w / tex.get_width())
+	s.scale = Vector2.ONE * (w / maxf(tex.get_width(), tex.get_height() * 2.4))
 	return s
 
 
