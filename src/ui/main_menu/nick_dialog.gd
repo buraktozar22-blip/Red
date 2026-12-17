@@ -53,6 +53,7 @@ func _ready() -> void:
 	_edit.text_changed.connect(func(_t: String) -> void: _validate())
 	_edit.text_submitted.connect(func(_t: String) -> void: _confirm())
 	box.add_child(_edit)
+	WebTextInput.attach(_edit, tr("NICK_TITLE"))   # telefon tarayıcısında klavye açılmıyordu
 	_err = UiKit.label("", 18, Color("ff8a7a"))
 	box.add_child(_err)
 	var row := HBoxContainer.new()
@@ -68,7 +69,8 @@ func _ready() -> void:
 	_validate()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.25)
-	_edit.grab_focus.call_deferred()
+	if not WebTextInput.active():   # telefonda kendiliğinden odak klavyeyi açmaz, dokunmayı bozar
+		_edit.grab_focus.call_deferred()
 
 
 static func clean(n: String) -> String:

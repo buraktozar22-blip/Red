@@ -34,6 +34,7 @@ func _ready() -> void:
 	_name_edit.add_theme_font_size_override("font_size", 24)
 	_name_edit.text_submitted.connect(func(_t: String) -> void: _save_name())
 	top.add_child(_name_edit)
+	WebTextInput.attach(_name_edit, tr("RANK_NAME"))
 	var save := UiKit.button(tr("RANK_SAVE_NAME"), 22, Vector2(140, 56), Color("2f6f8f"))
 	save.pressed.connect(_save_name)
 	top.add_child(save)

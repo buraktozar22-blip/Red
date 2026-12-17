@@ -117,6 +117,7 @@ func _build() -> void:
 	# --- Silahlar (seçilen silahın tüm özellikleri + sat / birleştir) ---
 	_slots = WeaponSlots.new(true, Vector2(96, 84))
 	_slots.changed.connect(_refresh_all)
+	_slots.selection_changed.connect(_refresh_cards)   # yer yokken 'X yerine al' notu seçili silaha göre değişir
 	root.add_child(_slots)
 
 	_items_label = UiKit.label("", 15, Color("e8e0f0"), HORIZONTAL_ALIGNMENT_LEFT)
@@ -256,7 +257,7 @@ func _on_harden() -> void:
 
 
 func _on_buy(offer: Dictionary) -> void:
-	if not ShopLogic.buy(offer):
+	if not ShopLogic.buy(offer, ShopLogic.replace_index(_slots.selected)):
 		Sfx.play(&"deny")
 		return
 	Sfx.play(&"buy")
@@ -354,8 +355,15 @@ func _make_card(offer: Dictionary) -> Control:
 		for id in Synergy.sets_for_weapon(String(offer["family"])):
 			notes.append(_piece_note(id))
 		if not ShopLogic.can_take_weapon(offer["family"], int(offer["tier"])):
-			can_buy = false
-			notes.append(tr("SHOP_NO_SLOT"))
+			# Yer yok: seçili (ya da tek) silahın yerine alınabilir; satış parası fiyata sayılır
+			var ri := ShopLogic.replace_index(_slots.selected)
+			if ri >= 0:
+				can_buy = RunState.materials + ShopLogic.sell_price(ri) >= int(offer["price"])
+				notes.append(tr("SHOP_REPLACE").format({"w": WeaponSlots.title_of(RunState.weapons[ri]),
+						"c": ShopLogic.sell_price(ri)}))
+			else:
+				can_buy = false
+				notes.append(tr("BOSS_CHEST_NO_SLOT"))
 	else:
 		var item := ItemDB.get_item(offer["id"])
 		border = GameConst.RARITY_COLORS[int(item.rarity)]

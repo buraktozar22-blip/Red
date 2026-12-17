@@ -110,9 +110,27 @@ static func _same_weapon_index(family: String, tier: int) -> int:
 	return -1
 
 
-## Teklifi satın alır. Başarılıysa true.
-static func buy(offer: Dictionary) -> bool:
+## Yer yokken silah alımında yerine geçecek silah: seçili silah, tek silah varsa o (tek yuvalı karakter). Yoksa -1.
+static func replace_index(selected: int) -> int:
+	if selected >= 0 and selected < RunState.weapons.size():
+		return selected
+	return 0 if RunState.weapons.size() == 1 else -1
+
+
+## Teklifi satın alır. Başarılıysa true. replace >= 0: yer yoksa o silah satılır, yerine bu alınır
+## (satış parası fiyata sayılır).
+static func buy(offer: Dictionary, replace: int = -1) -> bool:
 	var price := int(offer["price"])
+	if offer["type"] == "weapon" and replace >= 0 and replace < RunState.weapons.size() \
+			and not can_take_weapon(offer["family"], int(offer["tier"])):
+		var gain := sell_price(replace)
+		if RunState.materials + gain < price:
+			return false
+		RunState.remove_weapon(replace)
+		RunState.materials += gain
+		RunState.spend_materials(price)
+		RunState.add_weapon(offer["family"], int(offer["tier"]))
+		return true
 	if RunState.materials < price:
 		return false
 	if offer["type"] == "weapon":

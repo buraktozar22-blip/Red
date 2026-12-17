@@ -98,6 +98,7 @@ SHOP_WEAPON,Weapon,Silah
 SHOP_ITEM,Item,Eşya
 SHOP_TIER,Tier,Seviye
 SHOP_NO_SLOT,No free slot,Boş yer yok
+SHOP_REPLACE,"Replaces {w} (+{c} back)","{w} yerine alınır (+{c} geri)"
 SHOP_OWNED,Owned: {n},Sende: {n}
 SHOP_BUY,Buy {c},Al {c}
 SHOP_YOUR_WEAPONS,Your weapons {n}/{m},Silahların {n}/{m}

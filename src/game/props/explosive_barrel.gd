@@ -2,6 +2,9 @@ class_name ExplosiveBarrel
 extends MapProp
 ## Patlayan varil: 2 vuruşta fitili yanar, kısa süre sonra patlar. Zombilere büyük alan hasarı,
 ## yakındaki oyuncuya da hasar; diğer varilleri zincirleme patlatır.
+## Oyuncu çarparsa fitil yanar, 2 sn sonra patlar (kaçma şansı); boss çarparsa ANINDA patlar.
+
+const PLAYER_FUSE := 2.0
 
 const BLAST_RADIUS := 170.0
 
@@ -20,11 +23,29 @@ func _on_broken() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	if not broken and _touch_check():
+		return
 	if _fuse >= 0.0:
 		_fuse -= delta
 		queue_redraw()
 		if _fuse <= 0.0:
 			_explode()
+
+
+## Temas: boss değerse hemen patlar (true döner), oyuncu değerse 2 sn'lik fitil yanar
+func _touch_check() -> bool:
+	if Game.current and Game.current.wave_manager:
+		for b in Game.current.wave_manager.bosses:
+			if is_instance_valid(b) and b.is_alive and b.global_position.distance_to(global_position) < radius + b.radius:
+				broken = true
+				_explode()
+				return true
+	if _fuse < 0.0:
+		var p := Game.get_player()
+		if p and p.global_position.distance_to(global_position) < radius + 18.0:
+			_fuse = PLAYER_FUSE
+			DangerLog.once("barrel_touch", "[Vlys] Varile çarpıldı: fitil yandı")
+	return false
 
 
 func _explode() -> void:

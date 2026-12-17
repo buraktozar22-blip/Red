@@ -35,6 +35,7 @@ func _ready() -> void:
 	_ensure_audio_buses()
 	# Tüm arayüzün yazı tipi: Oswald (tema varsayılanı + kodla çizilen metinler için yedek font)
 	ThemeDB.fallback_font = UiFonts.UI
+	UiFonts.install_symbol_fallback()   # ok/yıldız/onay gibi simgeler kutu (□) görünmesin
 	var theme := load("res://assets/ui/main_theme.tres") as Theme
 	if theme:
 		theme.default_font = UiFonts.UI
