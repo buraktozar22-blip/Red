@@ -172,7 +172,7 @@ func _draw() -> void:
 		return
 	if _art:   # çizilmiş karakter: ayak hizasından esneyen, yürürken sallanan resim
 		var ts := Vector2(_art.get_size())
-		var h := 70.0
+		var h := 54.0   # x size_scale 1,25 = ~68: sıradan zombiyle (~68) aynı boy
 		var w := ts.x * h / ts.y
 		# Parçalı animasyon (PropArt.draw_rig): bacaklar sırayla adım atar, kollar savrulur, kafa sallanır
 		# Yana dönüş: gövde daralır, öne eğilir; kafa ve ön kol yürüme yönüne kayar, arka kol gövdenin arkasında kalır
@@ -427,7 +427,7 @@ func _rounded_rect(r: Rect2, radius: float) -> PackedVector2Array:
 func _draw_side(s: float) -> void:
 	var tb: Texture2D = _side[0]
 	var ts := Vector2(tb.get_size())
-	var h := 72.0
+	var h := 56.0
 	var w := ts.x * h / ts.y
 	var r := Rect2(-w * 0.5, 33.0 - h, w, h)
 	var hip := r.position + _hip * r.size

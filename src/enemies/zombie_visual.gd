@@ -93,7 +93,7 @@ func refresh() -> void:
 	var rq := quant_radius(radius)
 	var key := "z|%d|%s|%d|%.1f|%d" % [species, main_color.to_html(), roundi(rq * 10.0), outline_width, int(DrawUtil.shading)]
 	var bs := bake_scale(rq)
-	var half := Vector2(rq * 2.2 + 8.0, rq * 2.4 + 8.0) * bs
+	var half := Vector2(rq * 2.2 + 8.0, rq * 2.7 + 8.0) * bs   # çizilmiş zombiler uzun: kafa kesilmesin
 	_cells.clear()
 	_retry_t = 0.0
 	for i in 2:
@@ -193,7 +193,7 @@ func _render_body() -> void:
 		var t: Texture2D = PropArt.asset("zombies/" + e[0])
 		if t:
 			var ts := Vector2(t.get_size())
-			var h: float = e[1]
+			var h: float = e[1] * (1.3 if species < Species.TANKER else 1.05)   # sıradan zombiler oyuncu boyunda
 			var w := ts.x * h / ts.y
 			# İki atlas karesi = iki adım pozu (sol/sağ bacak kalkık, kollar ters); hayalet bacaksız süzülür
 			var rr := Rect2(-w * 0.5, 21.0 - h, w, h)
