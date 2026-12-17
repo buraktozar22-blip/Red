@@ -37,7 +37,10 @@ const OLD_HEAD_R := 16.0
 var _walk_phase: float = 0.0
 var _art: Texture2D = null   ## çizilmiş karakter resmi (assets/chars/<id>.png; PropArt.ENABLED)
 var _motion: float = 0.0
-var _side: float = 0.0   ## yatay hareket payı (0..1): çizilmiş figür o yöne döner
+var _side_amt: float = 0.0   ## yatay hareket payı (0..1): çizilmiş figür o yöne döner
+var _side: Array = []   ## [gövde, arka bacak, ön bacak] yandan çizim katmanları (boşsa yalnızca karşıdan resim)
+var _hip := Vector2(0.45, 0.7)   ## bacakların döndüğü kalça noktası (resim oranı)
+var _side_on: bool = false   ## yandan görünüm etkin (yatay yürüyüş; dururken son hâli korunur)
 var _turn: float = 0.0   ## yumuşatılmış dönüş (0 = karşıdan, 1 = yan profile yakın)
 var _idle_t: float = 0.0
 
@@ -57,6 +60,16 @@ func apply_character(c: CharacterData, skin: String = "?") -> void:
 	accessory_color = _readable(c.accessory_color, 0.4)
 	accessory = c.accessory
 	_art = PropArt.char_tex(c.id) if PropArt.ENABLED else null
+	# Yandan çizim (sağa bakar; sola giderken aynalanır): gövde + arka/ön bacak katmanları (tools/split_side.py)
+	_side.clear()
+	if _art and CharSideData.HIP.has(c.id):
+		for part in ["body", "lb", "lf"]:
+			var t := PropArt.asset("chars/side/%s_%s" % [c.id, part])
+			if t == null:
+				_side.clear()
+				break
+			_side.append(t)
+		_hip = CharSideData.HIP[c.id][0]
 	if not Engine.is_editor_hint():
 		apply_skin(Cosmetics.colors(Cosmetics.equipped(String(c.id)) if skin == "?" else skin, c))
 	queue_redraw()
@@ -93,7 +106,13 @@ static func _readable(col: Color, min_v: float) -> Color:
 
 func set_motion(velocity_ratio: Vector2) -> void:
 	_motion = clampf(velocity_ratio.length(), 0.0, 1.0)
-	_side = clampf(absf(velocity_ratio.x), 0.0, 1.0)
+	_side_amt = clampf(absf(velocity_ratio.x), 0.0, 1.0)
+	if _motion > 0.12:   # yatay pay büyükse yandan, belirgin dikey yürüyüşte karşıdan (arada titremesin)
+		var share := absf(velocity_ratio.x) / maxf(velocity_ratio.length(), 0.001)
+		if share > 0.5:
+			_side_on = true
+		elif share < 0.3:
+			_side_on = false
 
 
 func _process(delta: float) -> void:
@@ -101,7 +120,7 @@ func _process(delta: float) -> void:
 		_walk_phase += delta * (9.0 + 7.0 * _motion)
 	elif _walk_phase != 0.0:
 		_walk_phase = 0.0
-	_turn = move_toward(_turn, _side if _motion > 0.05 else _turn * 0.6, delta * 5.0)
+	_turn = move_toward(_turn, _side_amt if _motion > 0.05 else _turn * 0.6, delta * 5.0)
 	_idle_t += delta   # nefes alma (dururken hafif esneme)
 	queue_redraw()
 
@@ -143,6 +162,9 @@ func _draw() -> void:
 	var sc := Vector2(s * sx * facing, s * sy)
 	draw_set_transform(origin, 0.0, sc)
 
+	if _art and _side_on and _side.size() == 3:
+		_draw_side(s)
+		return
 	if _art:   # çizilmiş karakter: ayak hizasından esneyen, yürürken sallanan resim
 		var ts := Vector2(_art.get_size())
 		var h := 70.0
@@ -393,3 +415,33 @@ func _rounded_rect(r: Rect2, radius: float) -> PackedVector2Array:
 			var a: float = c[1] + (PI / 2.0) * i / 3.0
 			pts.append(c[0] + Vector2(cos(a), sin(a)) * rad)
 	return pts
+
+
+## Yandan yürüyüş: bacaklar kalçadan zıt yönde öne-arkaya salınır (adım atan bacak hafif kalkar),
+## gövde bacaklar yan yana gelince yükselir, yürürken öne eğilir. Dururken bacaklar bitişik, nefes alır.
+func _draw_side(s: float) -> void:
+	var tb: Texture2D = _side[0]
+	var ts := Vector2(tb.get_size())
+	var h := 72.0
+	var w := ts.x * h / ts.y
+	var r := Rect2(-w * 0.5, 33.0 - h, w, h)
+	var hip := r.position + _hip * r.size
+	var mf := clampf(_motion * 1.6, 0.0, 1.0)
+	var p := _walk_phase
+	var u := lerpf(0.5, (1.0 - sin(p)) * 0.5, mf)   # 0: ön bacak önde, 1: ön bacak arkada
+	var c := cos(p)
+	var bob := (-absf(c) * 2.6 + 1.0) * mf
+	if mf < 0.05:
+		bob = sin(_idle_t * 2.6) * 0.5
+	var lean := (0.07 * mf + sin(p * 2.0) * 0.012 * mf) * facing
+	var base := Transform2D(0.0, Vector2(0, bob * s)) * Transform2D(lean, Vector2(0, 31.0 * s)) \
+		* Transform2D(0.0, Vector2(0, -31.0 * s)) * Transform2D(0.0, Vector2(s * facing, s), 0.0, Vector2.ZERO)
+	var lift := 3.2 * mf
+	# arka bacak (gölgede), ön bacak, en üstte gövde (uyluk üstlerini örter)
+	draw_set_transform_matrix(base * Transform2D(-0.8 * u, hip + Vector2(0, -maxf(-c, 0.0) * lift)) * Transform2D(0.0, -hip))
+	draw_texture_rect(_side[1], r, false, Color(0.78, 0.78, 0.8))
+	draw_set_transform_matrix(base * Transform2D(0.8 * u, hip + Vector2(0, -maxf(c, 0.0) * lift)) * Transform2D(0.0, -hip))
+	draw_texture_rect(_side[2], r, false)
+	draw_set_transform_matrix(base)
+	draw_texture_rect(tb, r, false)
+	draw_set_transform_matrix(Transform2D())

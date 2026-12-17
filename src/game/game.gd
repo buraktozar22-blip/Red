@@ -434,6 +434,10 @@ func _apply_test_args() -> void:
 			print("[Vlys] Test: %d. dalgadan başlanıyor" % RunState.wave)
 			if RunState.wave > RunState.get_config().total_waves:
 				RunState.start_endless()   # 20'den sonraki test dalgaları Sonsuz Mod'dadır
+		elif arg.begins_with("--walk-dir="):   # test: oyuncu sabit yönde yürür (yürüyüş animasyonu kontrolü)
+			var v := arg.get_slice("=", 1).split(",")
+			player.bot_control = true
+			player.bot_dir = Vector2(float(v[0]), float(v[1]) if v.size() > 1 else 0.0)
 		elif arg == "--auto":
 			_auto_test = true
 			player.auto_move = true
