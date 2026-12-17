@@ -203,7 +203,7 @@ func _render_body() -> void:
 				var ph := PI * 0.5 if _frame == 0 else -PI * 0.5
 				var big := species >= Species.TANKER
 				PropArt.draw_rig(_ci, t, Transform2D(0.0, Vector2(k * (1.0 - st * 0.8), k * (1.0 + st)), 0.0, Vector2(0, 19.0 * k * -st)), rr, ph, 1.0, 0.0,
-					{"head": 0.32 if not big else 0.36, "legs": 0.76, "arm_u": 0.3, "arm_v": 0.27, "amp": 0.8 if big else 1.0})
+					{"head": 0.32 if not big else 0.36, "legs": 0.76, "arm_u": 0.3, "arm_v": 0.27, "amp": 0.8 if big else 1.0, "turn": 0.35 if big else 0.55})
 			_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			return
 	match species:

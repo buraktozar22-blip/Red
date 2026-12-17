@@ -72,17 +72,24 @@ static func draw_rig(ci: CanvasItem, t: Texture2D, base: Transform2D, r: Rect2, 
 	var au: float = o.get("arm_u", 0.3)
 	var av: float = o.get("arm_v", 0.28)
 	var amp: float = o.get("amp", 1.0)
+	var tn: float = o.get("turn", 0.0)   # yana dönüş (0..1): +x yönüne (bakış yönü) bakar
+	var w := r.size.x
 	var s := sin(p) * m
 	var lift := r.size.y * 0.055 * amp
 	# Bacaklar (önce; gövde üst kısımlarını örter -> kalkan bacak kısalır, diz bükülmüş gibi)
 	_part(ci, t, base, r, Rect2(0.0, lv, 0.5, 1.0 - lv), Vector2(0.3, lv),
-		Vector2(0, -maxf(s, 0.0) * lift), s * 0.10 * amp)
+		Vector2(-tn * w * 0.04 + s * tn * w * 0.08, -maxf(s, 0.0) * lift), s * 0.10 * amp)
 	_part(ci, t, base, r, Rect2(0.5, lv, 0.5, 1.0 - lv), Vector2(0.7, lv),
-		Vector2(0, -maxf(-s, 0.0) * lift), s * 0.10 * amp)
+		Vector2(tn * w * 0.04 - s * tn * w * 0.08, -maxf(-s, 0.0) * lift), s * 0.10 * amp)
 	# Gövde kalçadan sallanır; adım basışında hafif çöker, nefeste şişer
 	var dip := (absf(cos(p)) - 0.5) * m * r.size.y * 0.025 * amp
-	var torso := _xf(base, r, Vector2(0.5, lv + 0.04), Vector2(0, dip), s * 0.045 * amp + br * 0.012)
+	var torso := _xf(base, r, Vector2(0.5, lv + 0.04), Vector2(tn * w * 0.03, dip), s * 0.045 * amp + br * 0.012)
 	var tsz := Vector2(t.get_size())
+	var arm := -s * 0.11 * amp
+	if tn > 0.05:   # arka kol (-x) gövdenin ARKASINDA: içe kayar, gölgede kalır, adımla öne-arkaya savrulur
+		ci.draw_set_transform_matrix(_xf(torso, r, Vector2(au, av + 0.05), Vector2(tn * w * 0.16, -br * 0.4), arm * (1.0 + tn)))
+		var bf := Rect2(0.0, av, au + 0.05, lv + 0.06 - av)
+		ci.draw_texture_rect_region(t, _dst(r, bf), _src(tsz, bf), Color(1, 1, 1).darkened(0.3 * tn))
 	ci.draw_set_transform_matrix(torso)
 	var tu := au * 0.7   # kol sütunları gövdeden çıkarılır (yoksa kol çift görünür); bir şerit üst üste biner
 	var tr := Rect2(tu, hv - 0.06, 1.0 - 2.0 * tu, lv + 0.08 - (hv - 0.06))
@@ -90,16 +97,16 @@ static func draw_rig(ci: CanvasItem, t: Texture2D, base: Transform2D, r: Rect2, 
 	ci.draw_texture_rect_region(t, _dst(r, Rect2(0.0, hv - 0.06, 1.0, av - hv + 0.08)),
 		_src(tsz, Rect2(0.0, hv - 0.06, 1.0, av - hv + 0.08)))
 	ci.draw_texture_rect_region(t, _dst(r, tr), _src(tsz, tr))
-	# Kollar gövdeyle birlikte, omuzdan ters yönde savrulur (nefeste hafif açılır)
-	var arm := -s * 0.11 * amp
-	_part(ci, t, torso, r, Rect2(0.0, av, au + 0.05, lv + 0.06 - av), Vector2(au, av + 0.05),
-		Vector2(0, -br * 0.4), arm + br * 0.02)
+	# Kollar gövdeyle birlikte, omuzdan ters yönde savrulur (nefeste hafif açılır); dönükken ön kol öne kayar
+	if tn <= 0.05:
+		_part(ci, t, torso, r, Rect2(0.0, av, au + 0.05, lv + 0.06 - av), Vector2(au, av + 0.05),
+			Vector2(0, -br * 0.4), arm + br * 0.02)
 	_part(ci, t, torso, r, Rect2(0.95 - au, av, au + 0.05, lv + 0.06 - av), Vector2(1.0 - au, av + 0.05),
-		Vector2(0, -br * 0.4), arm - br * 0.02)
+		Vector2(-tn * w * 0.06, -br * 0.4), -arm * tn + arm * (1.0 - tn) - br * 0.02)
 	# Kafa en üstte: gecikmeli sallanma + nefeste hafif inip kalkma
 	var hp := sin(p - 0.7) * m
 	_part(ci, t, torso, r, Rect2(0.12, 0.0, 0.76, hv), Vector2(0.5, hv),
-		Vector2(0, dip * 0.6 - br * 0.6), hp * 0.07 * amp + br * 0.015)
+		Vector2(tn * w * 0.09, dip * 0.6 - br * 0.6), hp * 0.07 * amp + br * 0.015 + tn * 0.06)
 	ci.draw_set_transform_matrix(base)
 
 

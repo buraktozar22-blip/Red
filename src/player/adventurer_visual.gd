@@ -37,6 +37,8 @@ const OLD_HEAD_R := 16.0
 var _walk_phase: float = 0.0
 var _art: Texture2D = null   ## çizilmiş karakter resmi (assets/chars/<id>.png; PropArt.ENABLED)
 var _motion: float = 0.0
+var _side: float = 0.0   ## yatay hareket payı (0..1): çizilmiş figür o yöne döner
+var _turn: float = 0.0   ## yumuşatılmış dönüş (0 = karşıdan, 1 = yan profile yakın)
 var _idle_t: float = 0.0
 
 
@@ -91,6 +93,7 @@ static func _readable(col: Color, min_v: float) -> Color:
 
 func set_motion(velocity_ratio: Vector2) -> void:
 	_motion = clampf(velocity_ratio.length(), 0.0, 1.0)
+	_side = clampf(absf(velocity_ratio.x), 0.0, 1.0)
 
 
 func _process(delta: float) -> void:
@@ -98,6 +101,7 @@ func _process(delta: float) -> void:
 		_walk_phase += delta * (9.0 + 7.0 * _motion)
 	elif _walk_phase != 0.0:
 		_walk_phase = 0.0
+	_turn = move_toward(_turn, _side if _motion > 0.05 else _turn * 0.6, delta * 5.0)
 	_idle_t += delta   # nefes alma (dururken hafif esneme)
 	queue_redraw()
 
@@ -144,9 +148,12 @@ func _draw() -> void:
 		var h := 70.0
 		var w := ts.x * h / ts.y
 		# Parçalı animasyon (PropArt.draw_rig): bacaklar sırayla adım atar, kollar savrulur, kafa sallanır
-		var base := Transform2D(swing * 0.035 * facing, sc, 0.0, origin)
+		# Yana dönüş: gövde daralır, öne eğilir; kafa ve ön kol yürüme yönüne kayar, arka kol gövdenin arkasında kalır
+		var tn := _turn
+		var base := Transform2D(swing * 0.035 * facing + tn * 0.09 * facing,
+			Vector2(sc.x * (1.0 - 0.14 * tn), sc.y), 0.0, origin)
 		PropArt.draw_rig(self, _art, base, Rect2(-w * 0.5, 33.0 - h, w, h), _walk_phase, _motion,
-			sin(_idle_t * 2.6), {"head": 0.44, "legs": 0.76, "arm_u": 0.27, "arm_v": 0.44, "amp": 1.3})
+			sin(_idle_t * 2.6), {"head": 0.44, "legs": 0.76, "arm_u": 0.27, "arm_v": 0.44, "amp": 1.3, "turn": tn})
 		draw_set_transform(Vector2.ZERO)
 		return
 
