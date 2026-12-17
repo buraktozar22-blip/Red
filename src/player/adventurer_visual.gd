@@ -40,6 +40,7 @@ var _motion: float = 0.0
 var _side_amt: float = 0.0   ## yatay hareket payı (0..1): çizilmiş figür o yöne döner
 var _side: Array = []   ## [gövde, arka bacak, ön bacak] yandan çizim katmanları (boşsa yalnızca karşıdan resim)
 var _hip := Vector2(0.45, 0.7)   ## bacakların döndüğü kalça noktası (resim oranı)
+var _shoulders: Array = []   ## [arka omuz, ön omuz] (resim oranı)
 var _side_on: bool = false   ## yandan görünüm etkin (yatay yürüyüş; dururken son hâli korunur)
 var _turn: float = 0.0   ## yumuşatılmış dönüş (0 = karşıdan, 1 = yan profile yakın)
 var _idle_t: float = 0.0
@@ -63,13 +64,17 @@ func apply_character(c: CharacterData, skin: String = "?") -> void:
 	# Yandan çizim (sağa bakar; sola giderken aynalanır): gövde + arka/ön bacak katmanları (tools/split_side.py)
 	_side.clear()
 	if _art and CharSideData.HIP.has(c.id):
-		for part in ["body", "lb", "lf"]:
+		for part in ["body", "lb", "lf", "ab", "af"]:
 			var t := PropArt.asset("chars/side/%s_%s" % [c.id, part])
 			if t == null:
 				_side.clear()
 				break
 			_side.append(t)
 		_hip = CharSideData.HIP[c.id][0]
+		if _side.size() == 5 and CharSideData.SHOULDER.has(c.id):
+			_shoulders = CharSideData.SHOULDER[c.id]
+		elif _side.size() == 5:
+			_side.resize(3)
 	if not Engine.is_editor_hint():
 		apply_skin(Cosmetics.colors(Cosmetics.equipped(String(c.id)) if skin == "?" else skin, c))
 	queue_redraw()
@@ -162,7 +167,7 @@ func _draw() -> void:
 	var sc := Vector2(s * sx * facing, s * sy)
 	draw_set_transform(origin, 0.0, sc)
 
-	if _art and _side_on and _side.size() == 3:
+	if _art and _side_on and _side.size() >= 3:
 		_draw_side(s)
 		return
 	if _art:   # çizilmiş karakter: ayak hizasından esneyen, yürürken sallanan resim
@@ -442,6 +447,17 @@ func _draw_side(s: float) -> void:
 	draw_texture_rect(_side[1], r, false, Color(0.78, 0.78, 0.8))
 	draw_set_transform_matrix(base * Transform2D(0.8 * u, hip + Vector2(0, -maxf(c, 0.0) * lift)) * Transform2D(0.0, -hip))
 	draw_texture_rect(_side[2], r, false)
+	# Kollar bacaklara zıt salınır: ön bacak geri giderken ön kol öne... (omuzdan döner)
+	var arms := _side.size() == 5 and _shoulders.size() == 2
+	var ua := lerpf(0.5, u, mf)
+	if arms:   # arka kol gövdenin arkasında
+		var sb: Vector2 = r.position + (_shoulders[0] as Vector2) * r.size
+		draw_set_transform_matrix(base * Transform2D(-0.75 * ua + 0.12, sb) * Transform2D(0.0, -sb))
+		draw_texture_rect(_side[3], r, false, Color(0.82, 0.82, 0.85))
 	draw_set_transform_matrix(base)
 	draw_texture_rect(tb, r, false)
+	if arms:
+		var sf: Vector2 = r.position + (_shoulders[1] as Vector2) * r.size
+		draw_set_transform_matrix(base * Transform2D(0.75 * ua - 0.12, sf) * Transform2D(0.0, -sf))
+		draw_texture_rect(_side[4], r, false)
 	draw_set_transform_matrix(Transform2D())
