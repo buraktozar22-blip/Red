@@ -280,6 +280,7 @@ func _spawn_props(wave: int) -> void:
 			n_cars -= 1
 			var car := WreckCar.new()
 			car.color = colors[rng.randi() % colors.size()]
+			car.art = PropArt.CARS[rng.randi() % PropArt.CARS.size()]
 			car.rotation = (rng.randf_range(-0.25, 0.25) if highway else rng.randf_range(-PI, PI))
 			add_child(car)
 			car.global_position = p

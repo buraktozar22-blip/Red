@@ -36,6 +36,16 @@ func _draw() -> void:
 			var k := 0.85 + 0.15 * sin(_t * 9.0 + p.x)
 			draw_circle(p, SAFE_RADIUS * 0.8, Color(1, 0.85, 0.45, 0.07 * k))
 			draw_arc(p, SAFE_RADIUS * 0.8, 0.0, TAU, 48, Color(1, 0.85, 0.45, 0.22 * k), 3.0, true)
+		if not forest:   # çizilmiş lamba (PropArt): taban p'de, başlık sağ üstte
+			var head := p + Vector2(48, -73)
+			if outage:
+				draw_circle(head, 16.0, Color(1, 0.9, 0.6, 0.5))
+			else:
+				draw_circle(head + Vector2(0, 30), 46.0, Color(1, 0.85, 0.5, 0.05))
+			PropArt.draw(self, PropArt.tex("city/lamp"), p + Vector2(21, -35), 120.0, 0.0, Color.WHITE, 0.45)
+			if outage:
+				draw_circle(head, 8.0, Color(1, 0.95, 0.75, 0.95))
+			continue
 		draw_set_transform(p + Vector2(6, 8), 0.0, Vector2(1, 0.4))
 		draw_circle(Vector2.ZERO, 14.0, Color(0, 0, 0, 0.4))
 		draw_set_transform(Vector2.ZERO)

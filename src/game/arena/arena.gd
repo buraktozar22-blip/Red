@@ -215,6 +215,8 @@ func _generate_details() -> Dictionary:
 			for i in int(30 * area):
 				var c := _rand_point(rng, 30.0)
 				add.call(c, {"t": "paper", "c": c, "a": rng.randf() * TAU})
+		MapTheme.Style.CITY:
+			_city_sidewalks(add)
 		MapTheme.Style.MALL:
 			for i in int(12 * area):
 				var c := _rand_point(rng, 80.0)
@@ -273,7 +275,61 @@ func _generate_details() -> Dictionary:
 		var v := rng.randf_range(0.2, 0.36)
 		add.call(c, {"t": "gravel", "pts": _rock_points(rng, c, rng.randf_range(1.5, 4.0), 5),
 				"col": Color(v, v, v + 0.012, rng.randf_range(0.6, 0.95))})
+	if st == MapTheme.Style.CITY:
+		_city_clutter(rng, add, area, center)
 	return chunks
+
+
+## Şehir: dört köşede kaldırım köşeleri, kenar ortalarında düz kaldırım parçaları (çizilmiş resimler, PropArt)
+func _city_sidewalks(add: Callable) -> void:
+	var L := 300.0
+	var k := 143.0
+	var corners := [[Vector2(k, k), 0.0], [Vector2(size.x - k, k), PI * 0.5],
+			[Vector2(size.x - k, size.y - k), PI], [Vector2(k, size.y - k), -PI * 0.5]]
+	for c in corners:
+		add.call(c[0], {"t": "art", "k": "sidewalk_corner", "c": c[0], "len": L, "a": c[1], "sh": 0.25})
+	var d := 82.0
+	for i in 2:
+		var off := (i - 0.5) * L * 0.985
+		var top := Vector2(size.x * 0.5 + off, d)
+		var bot := Vector2(size.x * 0.5 + off, size.y - d)
+		var lft := Vector2(d, size.y * 0.5 + off)
+		var rgt := Vector2(size.x - d, size.y * 0.5 + off)
+		add.call(top, {"t": "art", "k": "sidewalk_straight", "c": top, "len": L, "a": 0.0, "sh": 0.25})
+		add.call(bot, {"t": "art", "k": "sidewalk_straight", "c": bot, "len": L, "a": PI, "sh": 0.25})
+		add.call(lft, {"t": "art", "k": "sidewalk_straight", "c": lft, "len": L, "a": -PI * 0.5, "sh": 0.25})
+		add.call(rgt, {"t": "art", "k": "sidewalk_straight", "c": rgt, "len": L, "a": PI * 0.5, "sh": 0.25})
+
+
+## Şehir: kaldırımlarda sandık / varil / çöp kovası, yolda tahta ve moloz yığınları, kenarlarda ızgaralar
+func _city_clutter(rng: RandomNumberGenerator, add: Callable, area: float, center: Vector2) -> void:
+	var on_walk := [Vector2(95, 95), Vector2(size.x - 95, 95), Vector2(size.x - 95, size.y - 95), Vector2(95, size.y - 95),
+			Vector2(size.x * 0.5 - 150, 60), Vector2(size.x * 0.5 + 150, size.y - 60)]
+	var kinds := ["crates", "barrel", "trashcan"]
+	var lens := {"crates": 74.0, "barrel": 44.0, "trashcan": 44.0}
+	for p: Vector2 in on_walk:
+		var kk: String = kinds[rng.randi() % kinds.size()]
+		add.call(p, {"t": "art", "k": kk, "c": p, "len": lens[kk], "a": 0.0, "sh": 0.5})
+		if rng.randf() < 0.6:
+			var k2: String = kinds[rng.randi() % kinds.size()]
+			var p2 := p + Vector2(rng.randf_range(40, 60) * (1 if p.x < size.x * 0.5 else -1), rng.randf_range(-20, 30))
+			add.call(p2, {"t": "art", "k": k2, "c": p2, "len": lens[k2], "a": 0.0, "sh": 0.5})
+	for i in int(9 * area):
+		var c := _rand_point(rng, 140.0)
+		if c.distance_to(center) < 300.0:
+			continue
+		var pl := rng.randf() < 0.5
+		add.call(c, {"t": "art", "k": "planks" if pl else "rubble", "c": c, "len": 70.0 if pl else 54.0,
+				"a": rng.randf_range(-0.6, 0.6), "sh": 0.45})
+	for i in int(5 * area):
+		var c := _rand_point(rng, 120.0)
+		var edge := rng.randi() % 4
+		match edge:
+			0: c.y = 190.0
+			1: c.y = size.y - 190.0
+			2: c.x = 190.0
+			_: c.x = size.x - 190.0
+		add.call(c, {"t": "art", "k": "drain", "c": c, "len": 56.0, "a": (PI * 0.5 if edge >= 2 else 0.0), "sh": 0.0})
 
 
 func _rand_point(rng: RandomNumberGenerator, margin: float) -> Vector2:
@@ -316,6 +372,8 @@ func _rock_points(rng: RandomNumberGenerator, c: Vector2, r: float, n: int) -> P
 func _draw_details(ci: Node2D, items: Array) -> void:
 	for it: Dictionary in items:
 		match it["t"]:
+			"art":
+				PropArt.draw(ci, PropArt.tex("city/" + it["k"]), it["c"], it["len"], it["a"], Color.WHITE, it["sh"])
 			"skid":
 				for off in [-9.0, 9.0]:
 					ci.draw_arc(it["c"], it["r"] + off, it["a0"], it["a1"], 24, Color(0.04, 0.04, 0.045, 0.32), 6.0, true)

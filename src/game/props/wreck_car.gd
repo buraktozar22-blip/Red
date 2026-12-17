@@ -6,6 +6,9 @@ extends MapProp
 const HALF := Vector2(66, 32)
 
 var color: Color = Color("4a5a6e")
+## Çizilmiş araba resmi (PropArt.CARS); boşsa eski kod çizimi
+var art: String = ""
+var _t: float = 0.0
 var _body: StaticBody2D
 
 
@@ -44,6 +47,13 @@ func push_out(pos: Vector2, r: float) -> Vector2:
 	return global_position + local.rotated(rotation)
 
 
+func _process(delta: float) -> void:
+	super(delta)
+	if art == "car_police" and not broken:
+		_t += delta
+		queue_redraw()
+
+
 func _on_broken() -> void:
 	blocks = false
 	_body.queue_free()
@@ -58,6 +68,9 @@ func _on_broken() -> void:
 
 
 func _draw() -> void:
+	if art != "":
+		_draw_art()
+		return
 	var h := HALF
 	var body := Rect2(-h.x, -h.y, h.x * 2, h.y * 2)
 	# Yumuşak gölge (sağ alta düşer)
@@ -136,3 +149,32 @@ func _draw_wreck(body: Rect2) -> void:
 		draw_circle(p + Vector2(-1, -1), 2.5, Color("7a4424"))
 	draw_line(Vector2(-30, -6), Vector2(20, 8), Color(0, 0, 0, 0.5), 3.0)
 	draw_line(Vector2(26, -HALF.y + 7), Vector2(16, HALF.y - 10), Color(0.6, 0.7, 0.75, 0.25), 1.5)
+
+
+## Çizilmiş resim: ön +x (resimde ön aşağı bakar -> -90°). Sağlam arabada stop lambalarının yere düşen
+## kırmızı ışığı, polis arabasında yanıp sönen mavi-kırmızı tepe lambası.
+func _draw_art() -> void:
+	var tex: Texture2D = PropArt.tex("city/" + art)
+	var length := HALF.x * 2.0 + 12.0
+	if not broken:
+		for k in 3:   # stop lambası ışığı (arkada, -x)
+			draw_colored_polygon(DrawUtil.ellipse_points(Vector2(-HALF.x - 14.0 - k * 6.0, 0), 26.0 + k * 10.0, HALF.y + k * 6.0, 18), Color(0.9, 0.05, 0.04, 0.07))
+		if art == "car_police":
+			var ph := fmod(_t * 2.2, 1.0)
+			var red := ph < 0.5
+			var c := Color(1.0, 0.1, 0.08) if red else Color(0.15, 0.35, 1.0)
+			var y := -10.0 if red else 10.0
+			for k in 4:
+				draw_circle(Vector2(4, y * 2.5), 40.0 + k * 22.0, Color(c, 0.06))
+	var dmg := 1.0 - hits_left / 12.0
+	var mod := Color.WHITE.darkened(dmg * 0.3).lerp(Color(1.6, 1.6, 1.6), _flash * 0.5)
+	if broken:
+		mod = Color(0.42, 0.3, 0.25)
+	PropArt.draw(self, tex, Vector2.ZERO, length, -PI * 0.5, mod, 0.55, rotation)
+	if broken:
+		for k in 6:
+			var p := Vector2(-44 + k * 17, (k % 2) * 14 - 7)
+			draw_colored_polygon(DrawUtil.ellipse_points(p, 9.0, 6.0, 10), Color(0.08, 0.05, 0.04, 0.7))
+	elif art == "car_police":
+		var red2 := fmod(_t * 2.2, 1.0) < 0.5
+		draw_circle(Vector2(1, -9 if red2 else 9), 7.0, Color(1, 0.3, 0.25, 0.6) if red2 else Color(0.4, 0.6, 1.0, 0.6))
