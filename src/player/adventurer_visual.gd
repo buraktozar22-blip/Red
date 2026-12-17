@@ -143,8 +143,10 @@ func _draw() -> void:
 		var ts := Vector2(_art.get_size())
 		var h := 70.0
 		var w := ts.x * h / ts.y
-		draw_set_transform(origin, swing * 0.06 * facing, sc)
-		draw_texture_rect(_art, Rect2(-w * 0.5, 33.0 - h, w, h), false)
+		# Parçalı animasyon (PropArt.draw_rig): bacaklar sırayla adım atar, kollar savrulur, kafa sallanır
+		var base := Transform2D(swing * 0.035 * facing, sc, 0.0, origin)
+		PropArt.draw_rig(self, _art, base, Rect2(-w * 0.5, 33.0 - h, w, h), _walk_phase, _motion,
+			sin(_idle_t * 2.6), {"head": 0.44, "legs": 0.76, "arm_u": 0.27, "arm_v": 0.44, "amp": 1.3})
 		draw_set_transform(Vector2.ZERO)
 		return
 

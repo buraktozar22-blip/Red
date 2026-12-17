@@ -130,4 +130,5 @@
   eski hâline döner. Her yeni görsel PropArt.ENABLED'a bağlanmalı (yeni kodda da!). Eski kod çizimleri silinmez; PropArt.ENABLED=false
   (src/game/props/prop_art.gd) her şeyi eskiye çevirir. Yeni görsellerden önceki son commit: d06269f.
   Önce Şehir nesneleri (2 mesaj), sonra diğer haritalar, KARAKTERLER, ZOMBİLER + boss'lar, SİLAHLAR. Işık/gölge efektleri bende.
+- Çizilmiş figür animasyonu: PropArt.draw_rig (resim parçalara bölünür: bacaklar sırayla adım, kollar savrulur, kafa sallanır, nefes); oyuncu her karede, zombi/boss 2 atlas karesi + yalpalama.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

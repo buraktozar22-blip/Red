@@ -175,6 +175,9 @@ func _process(delta: float) -> void:
 		_:
 			position.y = -absf(sin(_bob_t)) * 1.6
 	position.y -= lift
+	if _sprite and PropArt.ENABLED and ART.has(species):   # çizilmiş zombi: sendeleyerek sağa sola yalpalar
+		var big := species >= Species.TANKER
+		_sprite.rotation = sin(_bob_t * (0.35 if big else 0.5)) * (0.045 if big else 0.07)
 
 
 func _render_body() -> void:
@@ -192,7 +195,15 @@ func _render_body() -> void:
 			var ts := Vector2(t.get_size())
 			var h: float = e[1]
 			var w := ts.x * h / ts.y
-			_ci.draw_texture_rect(t, Rect2(-w * 0.5, 21.0 - h, w, h), false)
+			# İki atlas karesi = iki adım pozu (sol/sağ bacak kalkık, kollar ters); hayalet bacaksız süzülür
+			var rr := Rect2(-w * 0.5, 21.0 - h, w, h)
+			if species == Species.GHOST:
+				_ci.draw_texture_rect(t, rr, false)
+			else:
+				var ph := PI * 0.5 if _frame == 0 else -PI * 0.5
+				var big := species >= Species.TANKER
+				PropArt.draw_rig(_ci, t, Transform2D(0.0, Vector2(k * (1.0 - st * 0.8), k * (1.0 + st)), 0.0, Vector2(0, 19.0 * k * -st)), rr, ph, 1.0, 0.0,
+					{"head": 0.32 if not big else 0.36, "legs": 0.76, "arm_u": 0.3, "arm_v": 0.27, "amp": 0.8 if big else 1.0})
 			_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			return
 	match species:
