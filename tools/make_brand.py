@@ -1,10 +1,12 @@
 """Redhorde marka görselleri: kullanıcının ana görselinden (marketing/brand/redhorde_key_art.png) simge + açılış üretir.
 Kullanım: python3 tools/make_brand.py <proje_kökü>
 Üretir: icon.png (1024), assets/icons/icon_192.png, icon_bg_432.png, icon_fg_432.png, icon_mono_432.png,
-        marketing/brand/store_icon_512.png (Play Store), assets/splash.png
+        marketing/brand/store_icon_512.png (Play Store), assets/splash.png,
+        assets/ui/menu/logo.png (ana menü logosu: görseldeki REDHORDE / ZOMBIE ARENA yazısı, parıltı + gölge)
 Simge = görselin yazısız üst kısmı (kan ayı + zombi + sürü; küçük boyda yazı okunmaz). Açılış = görselin tamamı (REDHORDE yazılı).
 """
 import sys
+import numpy as np
 from PIL import Image, ImageFilter
 
 root = sys.argv[1]
@@ -40,3 +42,22 @@ mono.save(f"{root}/assets/icons/icon_mono_432.png")
 # Açılış: görselin tamamı (siyah zemin; project.godot boot_splash/bg_color ile aynı)
 art.resize((1080, 1080), Image.LANCZOS).save(f"{root}/assets/splash.png")
 print("ok")
+
+# Ana menü logosu: yazı bölümü siyah zeminden ayrılır (alfa = parlaklık), kızıl parıltı + gölge eklenir
+t = art.crop((90, text_top - 12, W - 84, text_top + 308))
+mx = np.asarray(t).astype(float).max(axis=2)
+lg = t.convert("RGBA")
+lg.putalpha(Image.fromarray(np.clip((mx - 30) * 3.2, 0, 255).astype("uint8")))
+lg = lg.crop(lg.getbbox())
+LW = 1000
+lg = lg.resize((LW, int(lg.height * LW / lg.width)), Image.LANCZOS)
+pad = 60
+out = Image.new("RGBA", (LW + pad * 2, lg.height + pad * 2), (0, 0, 0, 0))
+glow = Image.new("RGBA", lg.size, (200, 20, 20, 0))
+glow.putalpha(lg.getchannel("A").point(lambda v: int(v * 0.8)))
+out.alpha_composite(glow.filter(ImageFilter.GaussianBlur(30)), (pad, pad))
+sh = Image.new("RGBA", lg.size, (0, 0, 0, 0))
+sh.putalpha(lg.getchannel("A"))
+out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)), (pad + 5, pad + 12))
+out.alpha_composite(lg, (pad, pad))
+out.save(f"{root}/assets/ui/menu/logo.png")

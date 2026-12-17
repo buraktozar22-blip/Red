@@ -1,7 +1,7 @@
 extends Control
 ## Ana menü (zombi kıyameti teması). Tamamı koddan kurulur:
-##   MenuBackground (kızıl ay, yıkık şehir, sisten gelen sürü, ay ışığında tüfekli hayatta kalan)
-##   Dikey düzen: üstte elmas / en iyi dalga göstergeleri, ayın önünde TitleLogo ("REDHORDE"),
+##   MenuBackground (kızıl ufuk, yıkık şehir silüeti, sis, canlı közler)
+##   Dikey düzen: üstte elmas / en iyi dalga göstergeleri, TitleLogo (görseldeki REDHORDE yazısı),
 ##   altta (başparmak bölgesi) [Devam Et] + OYNA + haftalık + 3x2 kutucuklar, en altta REKLAMLARI KALDIR
 ## Akış: OYNA -> Hayatta Kalan seçimi -> Tehlike Kademesi seçimi -> Başlangıç silahı -> oyun.
 
@@ -32,7 +32,7 @@ func _ready() -> void:
 		pad.add_theme_constant_override("margin_" + side, 18)
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(pad)
-	# Dikey ekran: üstte göstergeler, ayın önünde logo, ortada sahne (kahraman + sürü),
+	# Dikey ekran: üstte göstergeler, logo, ortada boşluk (şehir silüeti görünür),
 	# altta başparmak bölgesinde butonlar; en altta REKLAMLARI KALDIR için boşluk
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 12)
@@ -42,8 +42,6 @@ func _ready() -> void:
 	col.add_child(_spacer(0.6))
 
 	var logo := TitleLogo.new()
-	logo.font_size = 104
-	logo.subtitle = tr("MENU_SUBTITLE")
 	col.add_child(logo)
 	col.add_child(_spacer(0.5))
 	col.add_child(_side_badges())

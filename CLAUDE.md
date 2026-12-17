@@ -123,4 +123,6 @@
 - Mağaza sıkışık düzen (2 satır kart + dolu silah şeridi: küçük resim/yazı, eşya listesi 2 satır, kart üstünden kaydırma). Test: --shop-screen.
 - Bitti: karakter silah havuzları (WeaponDB.POOLS, her karakter yalnızca kendi 12-13 silahı; mağaza/başlangıç/sandık) + slot tavanı 5
   + denge (5 slot telafisi ×1,15, yakın +%10 hasar/menzil, alev ×0,85, taarruz/SMG ×0,90; docs/TASARIM.md "Karakter silah havuzları").
+- Bitti: yeni ana menü 'Kızıl ufuk' (kullanıcı seçti): arka plan assets/ui/menu/menu_bg.png (tools/menu_bg/menu_bg.js, SVG -> PNG)
+  + canlı közler (MenuBackground); logo = ana görseldeki yazı (assets/ui/menu/logo.png, tools/make_brand.py üretir; TitleLogo).
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
