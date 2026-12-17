@@ -36,7 +36,7 @@ func _draw() -> void:
 			var k := 0.85 + 0.15 * sin(_t * 9.0 + p.x)
 			draw_circle(p, SAFE_RADIUS * 0.8, Color(1, 0.85, 0.45, 0.07 * k))
 			draw_arc(p, SAFE_RADIUS * 0.8, 0.0, TAU, 48, Color(1, 0.85, 0.45, 0.22 * k), 3.0, true)
-		if not forest:   # çizilmiş lamba (PropArt): taban p'de, başlık sağ üstte
+		if not forest and PropArt.ENABLED:   # çizilmiş lamba (PropArt): taban p'de, başlık sağ üstte
 			var head := p + Vector2(48, -73)
 			if outage:
 				draw_circle(head, 16.0, Color(1, 0.9, 0.6, 0.5))

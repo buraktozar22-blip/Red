@@ -68,7 +68,7 @@ func _on_broken() -> void:
 
 
 func _draw() -> void:
-	if art != "":
+	if art != "" and PropArt.ENABLED:
 		_draw_art()
 		return
 	var h := HALF

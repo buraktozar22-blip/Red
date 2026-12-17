@@ -4,6 +4,9 @@ extends RefCounted
 ## Resimlerin arka planı şeffaf; burada yumuşak gölge ile birlikte çizilir. tools/cut_props.py ızgarayı ayırır.
 ## Yükleme ilk kullanımda (preload içe aktarma sırasına takılmasın).
 
+## Yeni (çizilmiş) görseller açık mı. false = eski kod çizimlerine tam dönüş (kullanıcı beğenmezse).
+const ENABLED := true
+
 const CARS := ["car_sedan", "car_police", "car_green"]
 
 static var _cache := {}

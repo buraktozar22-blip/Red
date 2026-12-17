@@ -126,5 +126,7 @@
 - Bitti: yeni ana menü 'Kızıl ufuk' (kullanıcı seçti): arka plan assets/ui/menu/menu_bg.png (tools/menu_bg/menu_bg.js, SVG -> PNG)
   + canlı közler (MenuBackground); logo = ana görseldeki yazı (assets/ui/menu/logo.png, tools/make_brand.py üretir; TitleLogo).
 - DEVAM EDEN (UNUTMA): görselleri ChatGPT ile yenileme (kullanıcı üretir, ben keser/oyuna koyarım; rehber docs/GORSEL_URETIM.md).
+  GERİ DÖNÜŞ SÖZÜ: kullanıcı beğenmezse eski görünüme dönülecek. Eski kod çizimleri silinmez; PropArt.ENABLED=false
+  (src/game/props/prop_art.gd) her şeyi eskiye çevirir. Yeni görsellerden önceki son commit: d06269f.
   Önce Şehir nesneleri (2 mesaj), sonra diğer haritalar, KARAKTERLER, ZOMBİLER + boss'lar, SİLAHLAR. Işık/gölge efektleri bende.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.

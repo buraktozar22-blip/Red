@@ -216,7 +216,8 @@ func _generate_details() -> Dictionary:
 				var c := _rand_point(rng, 30.0)
 				add.call(c, {"t": "paper", "c": c, "a": rng.randf() * TAU})
 		MapTheme.Style.CITY:
-			_city_sidewalks(add)
+			if PropArt.ENABLED:
+				_city_sidewalks(add)
 		MapTheme.Style.MALL:
 			for i in int(12 * area):
 				var c := _rand_point(rng, 80.0)
@@ -275,7 +276,7 @@ func _generate_details() -> Dictionary:
 		var v := rng.randf_range(0.2, 0.36)
 		add.call(c, {"t": "gravel", "pts": _rock_points(rng, c, rng.randf_range(1.5, 4.0), 5),
 				"col": Color(v, v, v + 0.012, rng.randf_range(0.6, 0.95))})
-	if st == MapTheme.Style.CITY:
+	if st == MapTheme.Style.CITY and PropArt.ENABLED:
 		_city_clutter(rng, add, area, center)
 	return chunks
 
