@@ -35,6 +35,7 @@ const OLD_HEAD_C := Vector2(1, -17)   # aksesuarların tasarlandığı eski kafa
 const OLD_HEAD_R := 16.0
 
 var _walk_phase: float = 0.0
+var _art: Texture2D = null   ## çizilmiş karakter resmi (assets/chars/<id>.png; PropArt.ENABLED)
 var _motion: float = 0.0
 var _idle_t: float = 0.0
 
@@ -53,6 +54,7 @@ func apply_character(c: CharacterData, skin: String = "?") -> void:
 	pants_color = _readable(c.pants_color, 0.34)
 	accessory_color = _readable(c.accessory_color, 0.4)
 	accessory = c.accessory
+	_art = PropArt.char_tex(c.id) if PropArt.ENABLED else null
 	if not Engine.is_editor_hint():
 		apply_skin(Cosmetics.colors(Cosmetics.equipped(String(c.id)) if skin == "?" else skin, c))
 	queue_redraw()
@@ -136,6 +138,15 @@ func _draw() -> void:
 	var origin := Vector2(0, foot - foot * sy + bob * s)
 	var sc := Vector2(s * sx * facing, s * sy)
 	draw_set_transform(origin, 0.0, sc)
+
+	if _art:   # çizilmiş karakter: ayak hizasından esneyen, yürürken sallanan resim
+		var ts := Vector2(_art.get_size())
+		var h := 70.0
+		var w := ts.x * h / ts.y
+		draw_set_transform(origin, swing * 0.06 * facing, sc)
+		draw_texture_rect(_art, Rect2(-w * 0.5, 33.0 - h, w, h), false)
+		draw_set_transform(Vector2.ZERO)
+		return
 
 	# --- Bacaklar + botlar (arka bacak gölgede) ---
 	for side: float in [-1.0, 1.0]:

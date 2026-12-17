@@ -20,6 +20,21 @@ static func ground(map_id: StringName) -> Texture2D:
 	return load(path) if ResourceLoader.exists(path) else null
 
 
+## Karakter resmi (assets/chars/<id>.png), yoksa null
+static func char_tex(id: StringName) -> Texture2D:
+	var path := "res://assets/chars/%s.png" % id
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+## asset("zombies/runner") -> res://assets/zombies/runner.png (önbellekli; yoksa null)
+static func asset(key: String) -> Texture2D:
+	var k := "@" + key
+	if not _cache.has(k):
+		var path := "res://assets/%s.png" % key
+		_cache[k] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[k]
+
+
 ## tex("city/lamp")
 static func tex(key: String) -> Texture2D:
 	if not _cache.has(key):

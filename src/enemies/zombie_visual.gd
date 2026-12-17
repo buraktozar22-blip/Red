@@ -29,6 +29,16 @@ static func quant_radius(r: float) -> float:
 static func bake_scale(r: float) -> float:
 	return clampf(64.0 / maxf(r, 1.0), 1.0, BAKE)
 const PREMULT := preload("res://src/core/premult_material.tres")
+## Çizilmiş zombi resimleri: tür -> [dosya, tasarım biriminde boy]
+const ART := {
+	Species.RUNNER: ["runner", 52.0], Species.CRAWLER: ["crawler", 32.0], Species.BLOATER: ["bloater", 56.0],
+	Species.SPITTER: ["spitter", 52.0], Species.ARMORED: ["armored", 54.0], Species.FATTY: ["fatty", 54.0],
+	Species.BRUTE: ["brute", 58.0], Species.SCREAMER: ["screamer", 52.0], Species.RIOT: ["riot", 50.0],
+	Species.DIGGER: ["digger", 40.0], Species.LEECH: ["leech", 44.0], Species.GHOST: ["ghost", 54.0],
+	Species.DOG: ["dog", 50.0], Species.TANKER: ["boss_firefighter", 60.0], Species.BILE: ["boss_acid", 60.0],
+	Species.CHEF: ["boss_butcher_chef", 60.0], Species.MOTHER: ["boss_parasite", 60.0], Species.APEX: ["boss_doomlord", 62.0],
+	Species.HIVE: ["boss_hive", 62.0], Species.SHADE: ["boss_shade", 58.0], Species.ROTTANK: ["boss_rottank", 62.0],
+}
 
 @export var species: Species = Species.RUNNER:
 	set(v): species = v; refresh()
@@ -175,6 +185,16 @@ func _render_body() -> void:
 	var st := 0.0 if species in [Species.CRAWLER, Species.LEECH, Species.GHOST] else (0.035 if _frame == 0 else -0.035)
 	_ci.draw_set_transform(Vector2(0, 19.0 * k * -st), 0.0, Vector2(k * (1.0 - st * 0.8), k * (1.0 + st)))
 	_w = outline_width / k0
+	if PropArt.ENABLED and ART.has(species):   # çizilmiş zombi resmi (assets/zombies), ayaklar y=21
+		var e: Array = ART[species]
+		var t: Texture2D = PropArt.asset("zombies/" + e[0])
+		if t:
+			var ts := Vector2(t.get_size())
+			var h: float = e[1]
+			var w := ts.x * h / ts.y
+			_ci.draw_texture_rect(t, Rect2(-w * 0.5, 21.0 - h, w, h), false)
+			_ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			return
 	match species:
 		Species.RUNNER: _draw_runner()
 		Species.CRAWLER: _draw_crawler()
