@@ -41,20 +41,33 @@ var _showing := false
 const GUARD_PATH := "user://ads_guard.cfg"
 
 
-## Çökme koruması: reklam başlatılırken uygulama kapandıysa bir sonraki açılışta reklamsız açılır
-## (oyun her durumda açılabilsin), sonraki açılışta tekrar denenir.
+## Çökme koruması: reklam başlatılırken uygulama ART ARDA 2 KEZ kapandıysa bir sonraki açılış reklamsız olur
+## (oyun her durumda açılabilsin), sonra tekrar denenir. Eskiden tek kapanış yetiyordu: oyuncu uygulamayı ilk
+## 25 sn içinde kapatınca sonraki oturumun tamamı reklamsız geçiyordu (kullanıcı: "reklam gelmiyor").
 static func crashed_last_time() -> bool:
-	var c := ConfigFile.new()
-	if c.load(GUARD_PATH) != OK or not bool(c.get_value("ads", "pending", false)):
+	if _guard_count() < 2:
 		return false
-	_set_guard(false)
+	_write_guard(0)
 	return true
 
 
-static func _set_guard(pending: bool) -> void:
+static func _guard_count() -> int:
 	var c := ConfigFile.new()
-	c.set_value("ads", "pending", pending)
+	if c.load(GUARD_PATH) != OK:
+		return 0
+	var v: Variant = c.get_value("ads", "pending", 0)
+	return int(v) if not (v is bool) else (1 if v else 0)
+
+
+static func _write_guard(n: int) -> void:
+	var c := ConfigFile.new()
+	c.set_value("ads", "pending", n)
 	c.save(GUARD_PATH)
+
+
+## pending=true: başlatma başlıyor (sayaç +1); false: sorunsuz geçti (sıfırla)
+static func _set_guard(pending: bool) -> void:
+	_write_guard(_guard_count() + 1 if pending else 0)
 
 
 static func available() -> bool:
@@ -146,6 +159,7 @@ func _on_init_complete(_status: Dictionary) -> void:
 	if initialized:
 		return
 	initialized = true
+	_set_guard(false)   # başlatma sorunsuz bitti
 	print("[Vlys] AdMob: başlatıldı")
 	_load_inter()
 	_load_rew()
