@@ -1,5 +1,7 @@
 # Redhorde görsel üretim rehberi (ChatGPT için)
 
+Sıra: 1) Şehir (2 mesaj) -> deneme/onay -> 2-6) diğer haritalar + sınır -> 7) karakterler -> 8-9) zombiler + boss'lar -> 10) silahlar.
+
 ChatGPT oyunu bilmez; ona **stil örneği + net tarif** veririz. Sen kopyala-yapıştır yaparsın,
 çıkan resimleri bana gönderirsin; ben kesip oyuna yerleştiririm (ışık/gölge/animasyon bende).
 
@@ -124,7 +126,44 @@ Her mesajda tek boss: "NOW: one large boss zombie, same style, facing down, tran
 - Shadow twins: two dark thin zombies (2 separate figures)
 - Rotten tank: zombie fused with rusted metal plates
 
+## 10) Silahlar (40 adet, yandan görünüm)
+Hepsi **yandan, namlusu/ucu SAĞA bakan, yatay**; ben hem mağaza resmi hem eldeki silah olarak kullanırım.
+```
+NOW: a 3x2 grid of 6 separate weapon icons, same style (thick dark outlines, gritty, slightly worn),
+SIDE VIEW, horizontal, pointing RIGHT, transparent background, no hands:
+1 baseball bat, 2 spiked baseball bat with nails, 3 machete, 4 large wrench, 5 chainsaw, 6 katana
+```
+```
+NOW: a 3x2 grid of 6 separate weapon icons, same style (thick dark outlines, gritty, slightly worn),
+SIDE VIEW, horizontal, pointing RIGHT, transparent background, no hands:
+1 combat knife, 2 medieval sword, 3 sledgehammer, 4 spear, 5 fire axe, 6 scythe
+```
+```
+NOW: a 3x2 grid of 6 separate weapon icons, same style (thick dark outlines, gritty, slightly worn),
+SIDE VIEW, horizontal, pointing RIGHT, transparent background, no hands:
+1 leather whip, 2 butcher cleaver, 3 pickaxe, 4 pitchfork, 5 brass knuckles, 6 ritual dagger with red gem
+```
+```
+NOW: a 3x2 grid of 6 separate weapon icons, same style (thick dark outlines, gritty, slightly worn),
+SIDE VIEW, horizontal, pointing RIGHT, transparent background, no hands:
+1 skateboard (as a weapon), 2 pistol, 3 revolver, 4 dart blowgun, 5 nail gun, 6 molotov cocktail
+```
+```
+NOW: a 3x2 grid of 6 separate weapon icons, same style (thick dark outlines, gritty, slightly worn),
+SIDE VIEW, horizontal, pointing RIGHT, transparent background, no hands:
+1 pump shotgun, 2 submachine gun, 3 sniper rifle, 4 rocket launcher, 5 assault rifle, 6 hunting rifle
+```
+```
+NOW: a 3x2 grid of 6 separate weapon icons, same style (thick dark outlines, gritty, slightly worn),
+SIDE VIEW, horizontal, pointing RIGHT, transparent background, no hands:
+1 crossbow, 2 hunting bow, 3 slingshot, 4 taser, 5 cordless drill, 6 bundle of dynamite
+```
+```
+NOW: a 3x2 grid of 6 separate weapon icons, same style (thick dark outlines, gritty, slightly worn),
+SIDE VIEW, horizontal, pointing RIGHT, transparent background, no hands:
+1 flamethrower, 2 grenade launcher, 3 acid sprayer with green tank, 4 syringe dart gun, 5 (leave empty), 6 (leave empty)
+```
+
 ## Gönderirken
 - Resimleri olduğu gibi (tam çözünürlük, PNG) gönder. Hangi listeye ait olduğunu yazman yeter (ör. "Şehir 1").
 - Beğenmediğin nesneyi tekrar ürettirebilirsin: "Redo only item 3, keep the same style."
-- Silahlar şimdilik oyundaki çizimler kalır; istersen sonra aynı yöntemle yaparız.

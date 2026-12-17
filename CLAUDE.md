@@ -125,4 +125,6 @@
   + denge (5 slot telafisi ×1,15, yakın +%10 hasar/menzil, alev ×0,85, taarruz/SMG ×0,90; docs/TASARIM.md "Karakter silah havuzları").
 - Bitti: yeni ana menü 'Kızıl ufuk' (kullanıcı seçti): arka plan assets/ui/menu/menu_bg.png (tools/menu_bg/menu_bg.js, SVG -> PNG)
   + canlı közler (MenuBackground); logo = ana görseldeki yazı (assets/ui/menu/logo.png, tools/make_brand.py üretir; TitleLogo).
+- DEVAM EDEN (UNUTMA): görselleri ChatGPT ile yenileme (kullanıcı üretir, ben keser/oyuna koyarım; rehber docs/GORSEL_URETIM.md).
+  Önce Şehir nesneleri (2 mesaj), sonra diğer haritalar, KARAKTERLER, ZOMBİLER + boss'lar, SİLAHLAR. Işık/gölge efektleri bende.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
