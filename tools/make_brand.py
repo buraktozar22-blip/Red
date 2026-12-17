@@ -10,9 +10,12 @@ from PIL import Image, ImageFilter
 root = sys.argv[1]
 art = Image.open(f"{root}/marketing/brand/redhorde_key_art.png").convert("RGB")
 W, H = art.size
-S = int(W * 0.7576)                       # 950/1254: yazının (y≈%77.7) üstünde kalan kare
-x0 = W - S - int(W * 0.032)
-crop = art.crop((x0, int(H * 0.006), x0 + S, int(H * 0.006) + S))
+px = art.load()
+text_top = next(y for y in range(int(H * 0.5), H) if sum(1 for x in range(0, W, 4) if min(px[x, y]) > 170) > 8)
+y0 = int(H * 0.006)
+S = text_top - 14 - y0                    # yazının üstünde kalan en büyük kare
+x0 = W - S - int(W * 0.032)               # sağa yaslı: zombinin ağzı/gözü içeride
+crop = art.crop((x0, y0, x0 + S, y0 + S))
 
 crop.resize((1024, 1024), Image.LANCZOS).save(f"{root}/icon.png")
 crop.resize((512, 512), Image.LANCZOS).save(f"{root}/marketing/brand/store_icon_512.png")
