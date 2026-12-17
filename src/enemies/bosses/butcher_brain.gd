@@ -14,7 +14,8 @@ const CHOP_RADIUS := 210.0
 
 var _s: S = S.CHASE
 var _t: float = 0.0
-var _cd: float = 1.6
+var _cd: float = 1.0   # açılış hamlesi: ilk saldırı her zaman satır fırlatma (uzaktan tanıtım)
+var _opened: bool = false
 var _aim: Vector2 = Vector2.RIGHT
 var _throws_left: int = 0
 var _glow: float = 0.0
@@ -35,11 +36,12 @@ func tick(delta: float, dir: Vector2, dist: float, _player: Player) -> Vector2:
 		S.CHASE:
 			_cd -= delta
 			if _cd <= 0.0:
-				if dist < CHOP_RADIUS + 60.0 and randf() < 0.55:
+				if _opened and dist < CHOP_RADIUS + 60.0 and randf() < 0.55:
 					_s = S.CHOP_WINDUP
 					_t = TELEGRAPH
 					_aim = dir
 				else:
+					_opened = true
 					_throws_left = 2 if enraged else 1
 					_begin_throw(dir)
 			return dir * _move_speed()
