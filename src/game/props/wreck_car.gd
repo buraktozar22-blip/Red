@@ -49,7 +49,7 @@ func push_out(pos: Vector2, r: float) -> Vector2:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if art == "car_police" and not broken:
+	if art == "city/car_police" and not broken:
 		_t += delta
 		queue_redraw()
 
@@ -154,12 +154,12 @@ func _draw_wreck(body: Rect2) -> void:
 ## Çizilmiş resim: ön +x (resimde ön aşağı bakar -> -90°). Sağlam arabada stop lambalarının yere düşen
 ## kırmızı ışığı, polis arabasında yanıp sönen mavi-kırmızı tepe lambası.
 func _draw_art() -> void:
-	var tex: Texture2D = PropArt.tex("city/" + art)
+	var tex: Texture2D = PropArt.tex(art)
 	var length := HALF.x * 2.0 + 12.0
 	if not broken:
 		for k in 3:   # stop lambası ışığı (arkada, -x)
 			draw_colored_polygon(DrawUtil.ellipse_points(Vector2(-HALF.x - 14.0 - k * 6.0, 0), 26.0 + k * 10.0, HALF.y + k * 6.0, 18), Color(0.9, 0.05, 0.04, 0.07))
-		if art == "car_police":
+		if art == "city/car_police":
 			var ph := fmod(_t * 2.2, 1.0)
 			var red := ph < 0.5
 			var c := Color(1.0, 0.1, 0.08) if red else Color(0.15, 0.35, 1.0)
@@ -175,6 +175,6 @@ func _draw_art() -> void:
 		for k in 6:
 			var p := Vector2(-44 + k * 17, (k % 2) * 14 - 7)
 			draw_colored_polygon(DrawUtil.ellipse_points(p, 9.0, 6.0, 10), Color(0.08, 0.05, 0.04, 0.7))
-	elif art == "car_police":
+	elif art == "city/car_police":
 		var red2 := fmod(_t * 2.2, 1.0) < 0.5
 		draw_circle(Vector2(1, -9 if red2 else 9), 7.0, Color(1, 0.3, 0.25, 0.6) if red2 else Color(0.4, 0.6, 1.0, 0.6))

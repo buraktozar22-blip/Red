@@ -121,6 +121,21 @@ func _rebuild_visuals() -> void:
 		MapTheme.Style.FOREST:
 			mat.set_shader_parameter("grass", 1.0)
 	ground.material = mat
+	var gtex: Texture2D = PropArt.ground(theme.id if theme else &"city") if PropArt.ENABLED else null
+	var ground_node: CanvasItem = ground
+	if gtex:   # çizilmiş zemin dokusu (döşenir); karo haritalarda karolar karakterden büyük görünsün
+		var spr2 := Sprite2D.new()
+		spr2.name = "Ground"
+		spr2.centered = false
+		spr2.texture = gtex
+		spr2.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		var sc: float = {MapTheme.Style.HOSPITAL: 2.2, MapTheme.Style.MALL: 1.6}.get(style(), 1.25)
+		spr2.region_enabled = true
+		spr2.region_rect = Rect2(Vector2.ZERO, size / sc)
+		spr2.scale = Vector2(sc, sc)
+		spr2.modulate = {MapTheme.Style.HOSPITAL: Color(0.5, 0.52, 0.52), MapTheme.Style.MALL: Color(0.95, 0.95, 1.0)}.get(style(), Color.WHITE)
+		ground.free()
+		ground_node = spr2
 
 	# Performans: zemin shader'ı (piksel başına ~50 gürültü örneği) + işaretler + detaylar (yüzlerce çokgen)
 	# bir SubViewport dokusuna BİR KEZ çizilir, sahnede tek sprite olarak görünür. Eskiden zemin her karede
@@ -128,7 +143,7 @@ func _rebuild_visuals() -> void:
 	# Çok büyük haritalarda (doku sınırı) canlı çizime düşer.
 	var holder: Node = _visual_root
 	if size.x > 4096.0 or size.y > 4096.0:
-		_visual_root.add_child(ground)
+		_visual_root.add_child(ground_node)
 	else:
 		var vp := SubViewport.new()
 		vp.name = "DecalBake"
@@ -144,7 +159,7 @@ func _rebuild_visuals() -> void:
 		spr.material = PREMULT
 		_visual_root.add_child(spr)
 		holder = vp
-		vp.add_child(ground)   # en altta: zemin de dokuya bir kez çizilir
+		vp.add_child(ground_node)   # en altta: zemin de dokuya bir kez çizilir
 
 	var marks := Node2D.new()
 	marks.name = "Marks"
@@ -201,15 +216,16 @@ func _generate_details() -> Dictionary:
 				var c := _rand_point(rng, 120.0)
 				if c.distance_to(center) < 300.0:
 					continue
-				add.call(c, {"t": "tree", "c": c, "r": rng.randf_range(38.0, 70.0), "s": rng.randi()})
+				if not PropArt.ENABLED:
+					add.call(c, {"t": "tree", "c": c, "r": rng.randf_range(38.0, 70.0), "s": rng.randi()})
 			for i in int(40 * area):
 				var c := _rand_point(rng, 30.0)
 				add.call(c, {"t": "leaves", "c": c, "s": rng.randi()})
-			for i in int(8 * area):
+			for i in int(0 if PropArt.ENABLED else 8 * area):
 				var c := _rand_point(rng, 100.0)
 				add.call(c, {"t": "log", "c": c, "a": rng.randf() * PI, "l": rng.randf_range(70.0, 130.0)})
 		MapTheme.Style.HOSPITAL:
-			for i in int(14 * area):
+			for i in int(0 if PropArt.ENABLED else 14 * area):
 				var c := _rand_point(rng, 80.0)
 				add.call(c, {"t": "stretcher", "c": c, "a": rng.randf_range(-0.6, 0.6)})
 			for i in int(30 * area):
@@ -219,7 +235,7 @@ func _generate_details() -> Dictionary:
 			if PropArt.ENABLED:
 				_city_sidewalks(add)
 		MapTheme.Style.MALL:
-			for i in int(12 * area):
+			for i in int(0 if PropArt.ENABLED else 12 * area):
 				var c := _rand_point(rng, 80.0)
 				add.call(c, {"t": "cart", "c": c, "a": rng.randf() * TAU})
 			for i in int(60 * area):
@@ -278,6 +294,8 @@ func _generate_details() -> Dictionary:
 				"col": Color(v, v, v + 0.012, rng.randf_range(0.6, 0.95))})
 	if st == MapTheme.Style.CITY and PropArt.ENABLED:
 		_city_clutter(rng, add, area, center)
+	elif PropArt.ENABLED:
+		_map_art(rng, add, area, center, st)
 	return chunks
 
 
@@ -288,7 +306,7 @@ func _city_sidewalks(add: Callable) -> void:
 	var corners := [[Vector2(k, k), 0.0], [Vector2(size.x - k, k), PI * 0.5],
 			[Vector2(size.x - k, size.y - k), PI], [Vector2(k, size.y - k), -PI * 0.5]]
 	for c in corners:
-		add.call(c[0], {"t": "art", "k": "sidewalk_corner", "c": c[0], "len": L, "a": c[1], "sh": 0.25})
+		add.call(c[0], {"t": "art", "k": "city/sidewalk_corner", "c": c[0], "len": L, "a": c[1], "sh": 0.25})
 	var d := 82.0
 	for i in 2:
 		var off := (i - 0.5) * L * 0.985
@@ -296,10 +314,10 @@ func _city_sidewalks(add: Callable) -> void:
 		var bot := Vector2(size.x * 0.5 + off, size.y - d)
 		var lft := Vector2(d, size.y * 0.5 + off)
 		var rgt := Vector2(size.x - d, size.y * 0.5 + off)
-		add.call(top, {"t": "art", "k": "sidewalk_straight", "c": top, "len": L, "a": 0.0, "sh": 0.25})
-		add.call(bot, {"t": "art", "k": "sidewalk_straight", "c": bot, "len": L, "a": PI, "sh": 0.25})
-		add.call(lft, {"t": "art", "k": "sidewalk_straight", "c": lft, "len": L, "a": -PI * 0.5, "sh": 0.25})
-		add.call(rgt, {"t": "art", "k": "sidewalk_straight", "c": rgt, "len": L, "a": PI * 0.5, "sh": 0.25})
+		add.call(top, {"t": "art", "k": "city/sidewalk_straight", "c": top, "len": L, "a": 0.0, "sh": 0.25})
+		add.call(bot, {"t": "art", "k": "city/sidewalk_straight", "c": bot, "len": L, "a": PI, "sh": 0.25})
+		add.call(lft, {"t": "art", "k": "city/sidewalk_straight", "c": lft, "len": L, "a": -PI * 0.5, "sh": 0.25})
+		add.call(rgt, {"t": "art", "k": "city/sidewalk_straight", "c": rgt, "len": L, "a": PI * 0.5, "sh": 0.25})
 
 
 ## Şehir: kaldırımlarda sandık / varil / çöp kovası, yolda tahta ve moloz yığınları, kenarlarda ızgaralar
@@ -310,17 +328,17 @@ func _city_clutter(rng: RandomNumberGenerator, add: Callable, area: float, cente
 	var lens := {"crates": 74.0, "barrel": 44.0, "trashcan": 44.0}
 	for p: Vector2 in on_walk:
 		var kk: String = kinds[rng.randi() % kinds.size()]
-		add.call(p, {"t": "art", "k": kk, "c": p, "len": lens[kk], "a": 0.0, "sh": 0.5})
+		add.call(p, {"t": "art", "k": "city/" + kk, "c": p, "len": lens[kk], "a": 0.0, "sh": 0.5})
 		if rng.randf() < 0.6:
 			var k2: String = kinds[rng.randi() % kinds.size()]
 			var p2 := p + Vector2(rng.randf_range(40, 60) * (1 if p.x < size.x * 0.5 else -1), rng.randf_range(-20, 30))
-			add.call(p2, {"t": "art", "k": k2, "c": p2, "len": lens[k2], "a": 0.0, "sh": 0.5})
+			add.call(p2, {"t": "art", "k": "city/" + k2, "c": p2, "len": lens[k2], "a": 0.0, "sh": 0.5})
 	for i in int(9 * area):
 		var c := _rand_point(rng, 140.0)
 		if c.distance_to(center) < 300.0:
 			continue
 		var pl := rng.randf() < 0.5
-		add.call(c, {"t": "art", "k": "planks" if pl else "rubble", "c": c, "len": 70.0 if pl else 54.0,
+		add.call(c, {"t": "art", "k": "city/planks" if pl else "city/rubble", "c": c, "len": 70.0 if pl else 54.0,
 				"a": rng.randf_range(-0.6, 0.6), "sh": 0.45})
 	for i in int(5 * area):
 		var c := _rand_point(rng, 120.0)
@@ -330,7 +348,61 @@ func _city_clutter(rng: RandomNumberGenerator, add: Callable, area: float, cente
 			1: c.y = size.y - 190.0
 			2: c.x = 190.0
 			_: c.x = size.x - 190.0
-		add.call(c, {"t": "art", "k": "drain", "c": c, "len": 56.0, "a": (PI * 0.5 if edge >= 2 else 0.0), "sh": 0.0})
+		add.call(c, {"t": "art", "k": "city/drain", "c": c, "len": 56.0, "a": (PI * 0.5 if edge >= 2 else 0.0), "sh": 0.0})
+
+
+## Diğer haritalar: çizilmiş nesneler (PropArt). [anahtar, uzun kenar, adet/alan, kenara yakın mı, dönüş]
+const MAP_ART := {
+	MapTheme.Style.HOSPITAL: [["hospital/bed", 112.0, 6, false, 0.5], ["hospital/wheelchair", 58.0, 5, false, 3.0],
+			["hospital/cabinet", 76.0, 6, true, 0.0], ["hospital/iv_stand", 64.0, 7, false, 0.0],
+			["hospital/stretcher", 96.0, 5, false, 3.0], ["common/sandbags", 90.0, 2, true, 0.0]],
+	MapTheme.Style.MALL: [["mall/cafe_table", 96.0, 7, false, 0.0], ["mall/table_knocked", 72.0, 4, false, 3.0],
+			["mall/planter", 84.0, 6, false, 0.0], ["mall/cart", 64.0, 6, false, 3.0],
+			["mall/escalator", 190.0, 2, true, 0.0], ["mall/shopfront", 170.0, 4, true, 0.0]],
+	MapTheme.Style.FOREST: [["forest/pine", 150.0, 9, false, 3.0], ["forest/tree", 165.0, 8, false, 3.0],
+			["forest/log", 110.0, 6, false, 3.0], ["forest/rocks", 92.0, 7, false, 0.0],
+			["forest/tent", 128.0, 3, false, 0.4], ["forest/campfire", 78.0, 3, false, 0.0]],
+	MapTheme.Style.HIGHWAY: [["highway/barrier", 150.0, 8, false, 0.0], ["highway/cones", 62.0, 8, false, 3.0],
+			["highway/sign", 76.0, 4, false, 3.0], ["highway/car_burning", 140.0, 2, false, 3.0],
+			["common/sandbags", 90.0, 3, true, 0.0], ["common/supply_crate", 70.0, 2, false, 0.0]],
+}
+
+
+func _map_art(rng: RandomNumberGenerator, add: Callable, area: float, center: Vector2, st: int) -> void:
+	var placed: Array = []
+	for e in MAP_ART.get(st, []):
+		var key: String = e[0]
+		var L: float = e[1]
+		var n := maxi(1, int(e[2] * area))
+		for i in n:
+			var c := Vector2.ZERO
+			var ok := false
+			for tries in 12:
+				if e[3]:
+					c = _rand_point(rng, L * 0.6 + 20.0)
+					match rng.randi() % 4:
+						0: c.y = L * 0.5 + 20.0
+						1: c.y = size.y - L * 0.5 - 20.0
+						2: c.x = L * 0.5 + 20.0
+						_: c.x = size.x - L * 0.5 - 20.0
+				else:
+					c = _rand_point(rng, L * 0.6 + 60.0)
+				if c.distance_to(center) < 280.0 + L * 0.4:
+					continue
+				ok = true
+				for q in placed:
+					if q[0].distance_to(c) < (q[1] + L) * 0.45:
+						ok = false
+						break
+				if ok:
+					break
+			if not ok:
+				continue
+			placed.append([c, L])
+			var rot: float = rng.randf_range(-e[4], e[4]) if e[4] < 3.0 else rng.randf() * TAU
+			if key == "highway/barrier":
+				rot = 0.0
+			add.call(c, {"t": "art", "k": key, "c": c, "len": L, "a": rot, "sh": 0.5})
 
 
 func _rand_point(rng: RandomNumberGenerator, margin: float) -> Vector2:
@@ -374,7 +446,7 @@ func _draw_details(ci: Node2D, items: Array) -> void:
 	for it: Dictionary in items:
 		match it["t"]:
 			"art":
-				PropArt.draw(ci, PropArt.tex("city/" + it["k"]), it["c"], it["len"], it["a"], Color.WHITE, it["sh"])
+				PropArt.draw(ci, PropArt.tex(it["k"]), it["c"], it["len"], it["a"], Color.WHITE, it["sh"])
 			"skid":
 				for off in [-9.0, 9.0]:
 					ci.draw_arc(it["c"], it["r"] + off, it["a0"], it["a1"], 24, Color(0.04, 0.04, 0.045, 0.32), 6.0, true)
@@ -668,6 +740,23 @@ func _draw_border(ci: Node2D, side: int) -> void:
 	while kx < length:
 		ci.draw_line(Vector2(kx, -8), Vector2(kx, 0), Color("1e1f23"), 1.5)
 		kx += 46.0
+	var bt: Transform2D = [Transform2D.IDENTITY, Transform2D(PI / 2.0, Vector2(size.x, 0)),
+			Transform2D(PI, size), Transform2D(-PI / 2.0, Vector2(0, size.y))][side]
+	if PropArt.ENABLED:   # çizilmiş bariyerler: beton blok / paslı barikat / kum torbası, üstte dikenli tel
+		var bx := 0.0
+		var bi := 0
+		var keys := ["common/jersey", "common/barricade", "common/jersey", "common/sandbags"]
+		while bx < length:
+			var k: String = keys[rng.randi() % keys.size()] if bi % 3 else "common/jersey"
+			PropArt.draw(ci, PropArt.tex(k), Vector2(bx + 75.0, -30.0), 152.0, 0.0, Color.WHITE, 0.0, 0.0, bt)
+			bx += 150.0
+			bi += 1
+		var wx := 45.0
+		while wx < length:
+			PropArt.draw(ci, PropArt.tex("common/wire"), Vector2(wx, -66.0), 92.0, 0.0, Color(0.85, 0.85, 0.85), 0.0, 0.0, bt)
+			wx += 90.0
+		ci.draw_set_transform(Vector2.ZERO, 0.0)
+		return
 	# Bariyer dizisi: beton blok / paslı metal barikat
 	var x := 0.0
 	var i := 0

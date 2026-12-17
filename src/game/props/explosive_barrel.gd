@@ -47,6 +47,10 @@ func _draw() -> void:
 	var red := Color("b3261e").lerp(Color.WHITE, _flash * 0.6)
 	if lit:
 		red = Color("ffdd55")
+	if PropArt.ENABLED:   # çizilmiş varil
+		var mod := Color(1.8, 1.5, 0.6) if lit else Color.WHITE.lerp(Color(1.7, 1.7, 1.7), _flash * 0.6)
+		PropArt.draw(self, PropArt.tex("common/barrel_red"), Vector2(0, -17), 46.0, 0.0, mod, 0.0)
+		return
 	var ol := Color("2a1210")
 	# Gövde: silindir gölgelendirme (sol-orta parlak, sağ kenar koyu)
 	var x0 := -17.0
