@@ -153,7 +153,13 @@ func open() -> void:
 	_offers = RunState.shop_offers
 	_slots.selected = 0 if GameArgs.has("--select-slot") else -1   # CI: seçili silah özellikleri
 	visible = true
-	TutorialHint.show_once(self, "shop", tr("HINT_SHOP"), true)
+	if TutorialMerge.wanted() and get_node_or_null("TutMerge") == null and TutorialMerge.prepare():
+		var tm := TutorialMerge.new()   # eğitim: silah birleştirme dersi (hediye kopya + oklar)
+		tm.name = "TutMerge"
+		tm.slots = _slots
+		add_child(tm)
+	else:
+		TutorialHint.show_once(self, "shop", tr("HINT_SHOP"), true)
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.15)
 	RunState.save_to_disk()

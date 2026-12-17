@@ -2,9 +2,9 @@ class_name ExplosiveBarrel
 extends MapProp
 ## Patlayan varil: 2 vuruşta fitili yanar, kısa süre sonra patlar. Zombilere büyük alan hasarı,
 ## yakındaki oyuncuya da hasar; diğer varilleri zincirleme patlatır.
-## Oyuncu çarparsa fitil yanar, 2 sn sonra patlar (kaçma şansı); boss çarparsa ANINDA patlar.
+## Oyuncu çarparsa fitil yanar, 1 sn sonra patlar (kaçma şansı); boss çarparsa ANINDA patlar.
 
-const PLAYER_FUSE := 2.0
+const PLAYER_FUSE := 1.0
 
 const BLAST_RADIUS := 170.0
 

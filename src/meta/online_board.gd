@@ -240,7 +240,7 @@ static func _count(filters: String, filter_week: bool, done: Callable) -> void:
 static func _row(e: Dictionary) -> Dictionary:
 	var r := {
 		"name": String(e.get("name", "?")).left(18), "hero": String(e.get("char", "")),   # tablo sütunu: hero (okurken char:hero)
-		"danger": int(e.get("danger", 1)), "wave": int(e.get("wave", 0)), "kills": int(e.get("kills", 0)),
+		"danger": mini(int(e.get("danger", 1)), 5),   # tablo kuralı 0-5 (Tehlike 6-8 reddediliyordu); skor tehlikeyi zaten içerir "wave": int(e.get("wave", 0)), "kills": int(e.get("kills", 0)),
 		"bosses": int(e.get("bosses", 0)), "score": int(e.get("score", 0)), "time": int(e.get("time", 0)),
 		"ver": String(ProjectSettings.get_setting("application/config/version", "")),
 	}

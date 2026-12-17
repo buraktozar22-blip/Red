@@ -516,6 +516,8 @@ func _apply_test_args() -> void:
 			RunState.shop_offers = offers
 			RunState.shop_wave = RunState.wave
 			(func() -> void: shop.open()).call_deferred()
+		elif arg == "--tut-merge":   # CI ekran görüntüsü: eğitimdeki birleştirme dersi
+			(func() -> void: shop.open()).call_deferred()
 		elif arg == "--perk-screen":   # CI ekran görüntüsü: Sonsuz Perki seçimi
 			RunState.endless = true
 			RunState.wave = maxi(RunState.wave, 26)

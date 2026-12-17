@@ -6,9 +6,10 @@ extends MetaScreen
 const COLS := [[0.10, "RANK_COL_POS"], [0.27, "RANK_COL_NAME"], [0.20, "RANK_COL_CHAR"], [0.10, "RANK_COL_DANGER"],
 	[0.11, "RANK_COL_WAVE"], [0.22, "RANK_COL_SCORE"]]
 
-## Sekmeler: local (cihazdaki run'lar), world (tüm zamanlar), season (bu ay, Season), country (ülke), weekly
-var _mode: String = "local"
+## Sekmeler ("Benim" sekmesi kaldırıldı — kullanıcı isteği): world (tüm zamanlar), season (bu ay, Season), country (ülke), weekly
+var _mode: String = "world"
 var _char: String = ""
+var _weekly_btn: Button
 var _rows: VBoxContainer
 var _tabs: Dictionary = {}   ## mod -> Button
 var _status: Label
@@ -70,7 +71,7 @@ func _ready() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	content.add_child(tabs)
-	for t: Array in [["local", "RANK_TAB_LOCAL"], ["world", "RANK_TAB_WORLD"], ["season", "RANK_TAB_SEASON"],
+	for t: Array in [["world", "RANK_TAB_WORLD"], ["season", "RANK_TAB_SEASON"],
 			["country", "RANK_TAB_COUNTRY"], ["weekly", "RANK_TAB_WEEKLY"]]:
 		var b := UiKit.button(tr(t[1]), 18, Vector2(80, 56))
 		b.clip_text = true
@@ -85,6 +86,9 @@ func _ready() -> void:
 	_best = UiKit.label("", 22, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 	_best.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(_best)
+	_weekly_btn = UiKit.button(tr("WEEKLY_TITLE").to_upper() + "  ▶", 24, Vector2(0, 64), Color("2f8f4e"))
+	_weekly_btn.pressed.connect(func() -> void: SceneRouter.go_to("res://src/ui/meta/weekly_screen.tscn"))
+	content.add_child(_weekly_btn)
 	content.add_child(_row_box(_header(), Color(0.55, 0.16, 0.12, 0.55)))
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -172,7 +176,16 @@ func _refresh() -> void:
 			for e: Dictionary in mine:
 				if int(e.get("time", 0)) >= b.x and int(e.get("time", 0)) < b.y and String(e.get("week", "")) == "":
 					my_best = maxi(my_best, int(e["score"]))
-	if mine.is_empty():
+	_weekly_btn.visible = _mode == "weekly"
+	if _mode == "weekly":
+		var wb: Dictionary = Weekly.bests().get(Weekly.week_id(), {})
+		if wb.is_empty():
+			_best.text = tr("WEEKLY_NO_BEST")
+		else:
+			var wc := String(wb.get("char", ""))
+			_best.text = tr("WEEKLY_BEST").format({"score": UiKit.thousands(int(wb["score"])), "wave": int(wb["wave"]),
+					"char": tr(CharacterDB.get_character(wc).name_key) if wc in CharacterDB.IDS else wc})
+	elif mine.is_empty():
 		_best.text = tr("RANK_NO_RUNS")
 	else:
 		var top: Dictionary = mine[0]
@@ -195,7 +208,8 @@ func _refresh() -> void:
 		if not ok and _mode == "country" and OnlineBoard.last_code == 400:
 			_status.text = tr("RANK_COUNTRY_OFF")
 			return
-		_status.text = "" if ok and not rows.is_empty() else (tr("RANK_EMPTY") if ok else tr("RANK_WORLD_ERROR"))
+		var empty_key := "WEEKLY_WORLD_EMPTY" if _mode == "weekly" else "RANK_EMPTY"
+		_status.text = "" if ok and not rows.is_empty() else (tr(empty_key) if ok else tr("RANK_WORLD_ERROR"))
 		_fill(rows, false), Weekly.week_id() if _mode == "weekly" else "", extra)
 	# "Dünyada / bu sezon / ülkende #N" — kendi en iyi skorunun sırası
 	if _mode != "weekly" and my_best >= 0:
@@ -220,11 +234,20 @@ func _info_text() -> String:
 					parts.append("%s #%d" % [Season.display(String(b["season"])), int(b["rank"])])
 				t += "\n" + tr("RANK_BADGES").format({"list": ", ".join(parts)})
 			return t
+		"weekly":
+			return tr("WEEKLY_HEAD").format({"range": Weekly.date_range(), "left": _left_text()}) + "\n" + tr("WEEKLY_INFO")
 		"country":
 			if OnlineBoard.country_code() == "":
 				return ""
 			return tr("RANK_COUNTRY_INFO").format({"country": OnlineBoard.country_name(OnlineBoard.country_code())})
 	return ""
+
+
+func _left_text() -> String:
+	var sec := Weekly.seconds_left()
+	var d := sec / 86400
+	var h := (sec % 86400) / 3600
+	return tr("WEEKLY_LEFT_DH").format({"d": d, "h": h}) if d > 0 else tr("WEEKLY_LEFT_H").format({"h": h})
 
 
 func _fill(arr: Array, local: bool) -> void:

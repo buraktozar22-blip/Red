@@ -55,6 +55,19 @@ func _init(actions := true, slot := Vector2(104, 92)) -> void:
 	actions_row.add_child(_merge)
 
 
+## Eğitim oku için: i. silah yuvası / Birleştir düğmesi
+func slot_control(i: int) -> Control:
+	return _box.get_child(i) as Control if i >= 0 and i < _box.get_child_count() else null
+
+
+func merge_button() -> Button:
+	return _merge
+
+
+func sell_button() -> Button:
+	return _sell
+
+
 ## Seçilen silahın özellik metni (tek paragraf, " · " ile)
 static func stats_text(w: Dictionary) -> String:
 	var data := Evolution.data_for(w)

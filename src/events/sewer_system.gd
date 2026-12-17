@@ -1,6 +1,6 @@
 class_name SewerSystem
 extends Node2D
-## Kanalizasyon: rögar kapaklarından zaman zaman (yeşil uyarıdan sonra) zombi grubu çıkar.
+## Kanalizasyon: rögar kapaklarından zaman zaman (uyarısız) zombi grubu çıkar.
 ## Oyuncu bir rögarın üstünde 1,2 sn durursa tahtalarla kapatır: o run boyunca bir daha açılmaz.
 
 const SEAL_TIME := 1.2
@@ -114,9 +114,6 @@ func _draw() -> void:
 				draw_rect(Rect2(c.x - 34, c.y - 16 + k * 12, 68, 9).grow(1.0), Color("1a120c"))
 				draw_rect(Rect2(c.x - 34, c.y - 16 + k * 12, 68, 9), Color("7a5232"))
 			continue
-		if i == _warn:
-			var k := 0.5 + 0.5 * sin(_t * 14.0)
-			draw_circle(c, 36.0 + k * 6.0, Color(0.4, 1.0, 0.3, 0.25 + 0.2 * k))
-			draw_arc(c, 44.0, 0.0, TAU, 32, Color(0.5, 1.0, 0.3, 0.8), 4.0, true)
+		# yeşil uyarı dairesi kaldırıldı (kullanıcı isteği: oyuncular drop sanıyordu)
 		if i == _seal_idx and _seal_t > 0.0:
 			draw_arc(c, 40.0, -PI / 2.0, -PI / 2.0 + TAU * (_seal_t / SEAL_TIME), 32, Color("ffd23a"), 6.0, true)

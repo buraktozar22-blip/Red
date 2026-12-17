@@ -10,9 +10,6 @@ extends Node
 const SHOP_EVERY_WAVES := 4      ## dalga arası geçiş reklamı: her 4 dalgada bir (4, 8, 12, 16, 20. dalgadan sonra, mağazadan önce)
 const ENDLESS_EVERY_WAVES := 3   ## Sonsuz Mod'da her 3 dalgada bir (23, 26, 29...)
 const RUN_END_GAP := 60.0         ## run sonu geçiş reklamı: son reklamdan en az 1 dk sonra
-const FREE_RUNS := 1              ## ilk N run "ısınma" run'ı: zorunlu reklam daha geç başlar
-const FIRST_RUN_SHOP_FROM := 8    ## ilk run'da mağaza öncesi reklam bu dalgadan itibaren (4. dalga atlanır)
-const FIRST_RUN_MIN_WAVE := 4     ## ilk run'da run sonu reklamı için ulaşılması gereken dalga (≈ 3 dk oyun)
 const SKIP_AFTER := 5.0           ## geçiş reklamı kaç sn sonra geçilebilir
 const REWARD_LEN := 6.0           ## test ödüllü reklam süresi
 const DAILY_GIFTS := 3            ## günlük hediye hakkı
@@ -153,14 +150,7 @@ func _runs() -> int:
 func interstitial_ready(placement: String) -> bool:
 	if not enabled() or ad_free() or _busy or RunState.tutorial:
 		return false
-	# İlk run: oyuncu oyuna ısınana kadar zorunlu reklam yok (4. dalga mağazası atlanır, 8'den itibaren çıkar;
-	# run sonu reklamı yalnızca en az FIRST_RUN_MIN_WAVE dalgaya ulaşıldıysa ≈ 3+ dk oynandıysa)
-	var first := _runs() < FREE_RUNS and not GameArgs.has("--ads")
-	if first:
-		if placement == "shop" and RunState.wave - 1 < FIRST_RUN_SHOP_FROM:
-			return false
-		if placement != "shop" and RunState.wave < FIRST_RUN_MIN_WAVE:
-			return false
+	# (İlk run ısınması kaldırıldı — kullanıcı isteği: reklam ilk run'da da 4. dalgadan itibaren çıkar)
 	var due := GameArgs.has("--ads-now")
 	if placement == "shop":
 		due = due or _owed or shop_ad_due(RunState.wave - 1)   # mağaza açılırken RunState.wave = biten dalga + 1

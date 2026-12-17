@@ -61,7 +61,7 @@
   sandıkta slot doluysa sat/birleştir veya "X YERİNE AL" (seçili silah satılır, boss silahı alınır). Test: --chest-screen --full-slots, --pause-screen, --select-slot.
 - Reklam Aşama 1 BİTTİ (TEST REKLAMI, src/autoload/ads.gd; sıklık sabitleri dosyanın başında): zorunlu geçiş reklamı run sonu (1 dk arayla)
   + dalga arası mağaza öncesi HER 4 DALGADA BİR (4, 8, 12, 16, 20), Sonsuz Mod'da HER 3 DALGADA BİR (23, 26...; ENDLESS_EVERY_WAVES);
-  reklam o an yüklenmemişse sonraki mağazaya ertelenir, 50 dk'dan eski yüklü reklam yenilenir; ilk run ısınma: 4. dalga reklamı atlanır, 8+ çıkar, run sonu reklamı 4. dalgaya ulaşıldıysa (FIRST_RUN_* sabitleri); banner yalnızca ana menü; ödüllü: canlanma (run başına 1, her modda, %50 can),
+  reklam o an yüklenmemişse sonraki mağazaya ertelenir, 50 dk'dan eski yüklü reklam yenilenir; ilk run ısınması KALDIRILDI (kullanıcı isteği: ilk run'da da 4. dalgadan itibaren); banner yalnızca ana menü; ödüllü: canlanma (run başına 1, her modda, %50 can),
   run sonu elmas x2, mağaza bedava yenileme (dalga başına 1), boss sandığı yeni teklif, günlük hediye (3x5 elmas). Reklamsız: meta["ad_free"].
   Testlerde kapalı; --ads ile açılır (--ads-accept, --ads-autoclose, --ads-now, --die-now).
 - Reklam Aşama 2 (gerçek AdMob) KURULDU: src/ads/admob_native.gd (Poing AdMob v5.1.0 Android tekillerine doğrudan bağlanır,
@@ -133,3 +133,8 @@
 - Çizilmiş figür animasyonu: PropArt.draw_rig (resim parçalara bölünür: bacaklar sırayla adım, kollar savrulur, kafa sallanır, nefes); oyuncu her karede, zombi/boss 2 atlas karesi + yalpalama. Yana dönüş: draw_rig "turn" (gövde daralır+eğilir, kafa/ön kol öne, arka kol gövde arkasında); oyuncuda yatay hıza göre, zombilerde sabit 0,55 (aynalama görünür olsun).
 - Yandan karakterler (kullanıcı ChatGPT ile üretti, marketing/art_src/chars_side): assets/chars/side/<id>.png -> `python3 tools/split_side.py` gövde/arka bacak/ön bacak katmanları + src/player/char_side_data.gd (kalça). AdventurerVisual._draw_side: yatay yürüyüşte yandan (sola aynalı), dikeyde karşıdan; bacaklar kalçadan zıt salınır; kollar (tools/split_side.py ARMS omuz/yumruk noktaları, _ab/_af katmanları) omuzdan bacaklara zıt salınır. Test: --walk-dir=1,0 --character=ID.
 - Görsel değişikliklerden sonra CI ekran görüntülerini (screens/*.png, gh-pages) kontrol et.
+- Arkadaş geri bildirimi 2 (Aralık 2026): varil fitili 1 sn; zombi doğma X işareti (SpawnMarker) ve kanalizasyon yeşil uyarı dairesi çizilmez
+  (oyuncular drop sanıyordu); sıralamada "Benim" sekmesi yok, "Bu Hafta" sekmesi haftalık rekor + kurallar + MEYDAN OKUMA butonu gösterir;
+  dünya satırında tehlike 5'e kırpılır (Supabase kuralı 0-5, Tehlike 6-8 skorları reddediliyordu). 41 eşya ikonu: tools/weapon_art/item_icons.js
+  -> `node tools/weapon_art/gen_items.js` -> assets/ui/icons/items/<id>.png (ItemIcon, PropArt.ENABLED'a bağlı). Eğitim run'ının ilk mağazasında
+  birleştirme + satma dersi (src/ui/tutorial/tutorial_merge.gd, hediye kopya + hediye silah; test: --tut-merge --weapons=pistol:1).
