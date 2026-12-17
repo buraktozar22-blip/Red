@@ -14,7 +14,7 @@ Rules for every image I ask from now on:
 - Consistent scale and lighting (light from top-left) across all images.
 
 
-I will need 23 images. Below is the full list, numbered. Generate ONLY image #1 now. After each image I will just write "next" and you generate the next number, keeping exactly the same style and scale.
+I will need 28 images. Below is the full list, numbered. Generate ONLY image #1 now. After each image I will just write "next" and you generate the next number, keeping exactly the same style and scale.
 
 #1
 a 3x2 grid of 6 separate assets, top-down view, transparent background:
@@ -137,5 +137,20 @@ a 2x1 grid of 2 separate LARGE boss zombies, same style, facing down toward the 
 a 2x1 grid of 2 separate LARGE boss zombies, same style, facing down toward the camera, transparent background:
 1 Shadow twins: two dark thin zombies (2 separate figures)
 2 Rotten tank: zombie fused with rusted metal plates
+
+#24
+ONE square SEAMLESS TILEABLE ground texture for the City map, seen from directly above, filling the whole image edge to edge: dark worn asphalt road surface with subtle cracks, small stains and grit. Same art style and dark mood, low contrast so characters stay readable. NO objects, no lines across the whole image, no shadows, no text. Left/right and top/bottom edges must tile seamlessly. Not transparent.
+
+#25
+ONE square SEAMLESS TILEABLE ground texture for the Hospital map, seen from directly above, filling the whole image edge to edge: dirty pale green-grey hospital floor tiles, some cracked, faint stains. Same art style and dark mood, low contrast so characters stay readable. NO objects, no lines across the whole image, no shadows, no text. Left/right and top/bottom edges must tile seamlessly. Not transparent.
+
+#26
+ONE square SEAMLESS TILEABLE ground texture for the Mall map, seen from directly above, filling the whole image edge to edge: dark polished mall floor with large square tiles, dusty, a few scratches. Same art style and dark mood, low contrast so characters stay readable. NO objects, no lines across the whole image, no shadows, no text. Left/right and top/bottom edges must tile seamlessly. Not transparent.
+
+#27
+ONE square SEAMLESS TILEABLE ground texture for the Forest map, seen from directly above, filling the whole image edge to edge: dark forest ground: dirt, short dry grass patches, small leaves and twigs. Same art style and dark mood, low contrast so characters stay readable. NO objects, no lines across the whole image, no shadows, no text. Left/right and top/bottom edges must tile seamlessly. Not transparent.
+
+#28
+ONE square SEAMLESS TILEABLE ground texture for the Highway map, seen from directly above, filling the whole image edge to edge: dark highway asphalt, coarser texture, faded patches, small cracks. Same art style and dark mood, low contrast so characters stay readable. NO objects, no lines across the whole image, no shadows, no text. Left/right and top/bottom edges must tile seamlessly. Not transparent.
 
 ```

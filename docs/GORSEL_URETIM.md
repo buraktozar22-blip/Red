@@ -164,6 +164,9 @@ SIDE VIEW, horizontal, pointing RIGHT, transparent background, no hands:
 1 flamethrower, 2 grenade launcher, 3 acid sprayer with green tank, 4 syringe dart gun, 5 (leave empty), 6 (leave empty)
 ```
 
+## 11) Harita zeminleri (5 adet, döşenebilir doku)
+Toplu dosyada #24-#28. Her biri tek kare doku; kenarları birleşmezse ben düzeltirim.
+
 ## Gönderirken
 - Resimleri olduğu gibi (tam çözünürlük, PNG) gönder. Hangi listeye ait olduğunu yazman yeter (ör. "Şehir 1").
 - Beğenmediğin nesneyi tekrar ürettirebilirsin: "Redo only item 3, keep the same style."
