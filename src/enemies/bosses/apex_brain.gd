@@ -27,8 +27,9 @@ var _cloned: bool = false
 
 
 func tick(delta: float, dir: Vector2, dist: float, player: Player) -> Vector2:
-	if not enraged and hp_ratio() < 0.5:
-		enrage("apex")
+	if hp_ratio() < 0.5:   # öfke başka yoldan (mutasyon) gelmiş olsa da klon çağrılır (_try_clone bir kez)
+		if not enraged:
+			enrage("apex")
 		_try_clone()
 	var mult := 0.75 if enraged else 1.0
 	_t -= delta
