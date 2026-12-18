@@ -148,8 +148,10 @@ func _runs() -> int:
 # ---------------- Geçiş reklamı (zorunlu) ----------------
 
 func interstitial_ready(placement: String) -> bool:
-	if not enabled() or ad_free() or _busy or RunState.tutorial:
+	if not enabled() or ad_free() or _busy:
 		return false
+	# Eğitim run'ı reklamı ENGELLEMEZ: eğitim yalnızca 1. dalgada sürer; eskiden "RunState.tutorial" tüm ilk run'ı
+	# reklamsız yapıyordu (her temiz kurulumda ilk run eğitim -> kullanıcı 9. dalgada hâlâ reklam görmedi).
 	# (İlk run ısınması kaldırıldı — kullanıcı isteği: reklam ilk run'da da 4. dalgadan itibaren çıkar)
 	var due := GameArgs.has("--ads-now")
 	if placement == "shop":

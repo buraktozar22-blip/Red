@@ -26,6 +26,8 @@ static func quant_radius(r: float) -> float:
 	return pow(1.06, roundf(log(r) / log(1.06)))
 
 
+const ART_BAKE_R := 30.0   ## çizilmiş sıradan zombilerin atlas boyu (yarıçap); büyük varyantlar en çok ~%20 büyütülür
+
 ## Oyun başında tüm zombi/boss resimlerini belleğe al (ilk kez görünen türün diskten yüklenmesi takılma yapıyordu)
 static func preload_art() -> void:
 	if not PropArt.ENABLED:
@@ -99,9 +101,13 @@ func refresh() -> void:
 	# Performans: boy %6'lık kademelere yuvarlanır, aradaki fark sprite ölçeğiyle verilir. Eskiden her 0,1 px
 	# boy farkı ayrı atlas hücresiydi; sonsuz modda atlas sürekli dolup yeniden çiziliyordu (takılma).
 	var rq := quant_radius(radius)
+	var art := PropArt.ENABLED and ART.has(species)
+	if art and species < Species.TANKER:
+		# Çizilmiş sıradan zombi: tek boyda çizilir, boy farkı sprite ölçeğiyle (her boy ayrı hücre = atlas dolup takılıyordu)
+		rq = ART_BAKE_R
 	# Çizilmiş zombi resmi rengi kullanmaz: renk anahtardan çıkar (eskiden aynı resmin her renk tonu ayrı hücreydi,
 	# atlas dalga ortasında dolup tüm zombiler yeniden çiziliyordu = takılma)
-	var col_key := "art" if PropArt.ENABLED and ART.has(species) else main_color.to_html()
+	var col_key := "art" if art else main_color.to_html()
 	var key := "z|%d|%s|%d|%.1f|%d" % [species, col_key, roundi(rq * 10.0), outline_width, int(DrawUtil.shading)]
 	var bs := bake_scale(rq)
 	var half := Vector2(rq * 2.2 + 8.0, rq * 2.7 + 8.0) * bs   # çizilmiş zombiler uzun: kafa kesilmesin

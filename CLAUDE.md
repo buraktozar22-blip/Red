@@ -62,7 +62,7 @@
   sandıkta slot doluysa sat/birleştir veya "X YERİNE AL" (seçili silah satılır, boss silahı alınır). Test: --chest-screen --full-slots, --pause-screen, --select-slot.
 - Reklam Aşama 1 BİTTİ (TEST REKLAMI, src/autoload/ads.gd; sıklık sabitleri dosyanın başında): zorunlu geçiş reklamı run sonu (1 dk arayla)
   + dalga arası mağaza öncesi HER 4 DALGADA BİR (4, 8, 12, 16, 20), Sonsuz Mod'da HER 3 DALGADA BİR (23, 26...; ENDLESS_EVERY_WAVES);
-  reklam o an yüklenmemişse sonraki mağazaya ertelenir, 50 dk'dan eski yüklü reklam yenilenir; ilk run ısınması KALDIRILDI (kullanıcı isteği: ilk run'da da 4. dalgadan itibaren); banner yalnızca ana menü; ödüllü: canlanma (run başına 1, her modda, %50 can),
+  reklam o an yüklenmemişse sonraki mağazaya ertelenir, 50 dk'dan eski yüklü reklam yenilenir; ilk run ısınması KALDIRILDI (kullanıcı isteği: ilk run'da da 4. dalgadan itibaren); eğitim run'ı da reklamı engellemez (eskiden RunState.tutorial tüm ilk run'ı reklamsız yapıyordu); banner yalnızca ana menü; ödüllü: canlanma (run başına 1, her modda, %50 can),
   run sonu elmas x2, mağaza bedava yenileme (dalga başına 1), boss sandığı yeni teklif, günlük hediye (3x5 elmas). Reklamsız: meta["ad_free"].
   Testlerde kapalı; --ads ile açılır (--ads-accept, --ads-autoclose, --ads-now, --die-now).
 - Reklam Aşama 2 (gerçek AdMob) KURULDU: src/ads/admob_native.gd (Poing AdMob v5.1.0 Android tekillerine doğrudan bağlanır,
@@ -140,5 +140,5 @@
   -> `node tools/weapon_art/gen_items.js` -> assets/ui/icons/items/<id>.png (ItemIcon, PropArt.ENABLED'a bağlı). Eğitim run'ının ilk mağazasında
   birleştirme + satma dersi (src/ui/tutorial/tutorial_merge.gd, hediye kopya + hediye silah; test: --tut-merge --weapons=pistol:1).
 - Kasma düzeltmesi (2026-12-18): çizilmiş zombiler rengi kullanmadığı için atlas anahtarında renk yok ("art") -> atlas dalga
-  ortasında dolup yeniden kurulmuyor; ZombieVisual.preload_art() resimleri oyun başında yükler. Eğitim start_run'da "görüldü"
+  ortasında dolup yeniden kurulmuyor; ZombieVisual.preload_art() resimleri oyun başında yükler; çizilmiş sıradan zombiler tek boyda (ART_BAKE_R=30) çizilip ölçeklenir. Eğitim start_run'da "görüldü"
   sayılır (yarıda çıkınca tekrar başlamasın; Ayarlar > Eğitim ile tekrar).
