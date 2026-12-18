@@ -109,6 +109,7 @@ func _ready() -> void:
 				RunState.weapons.append({"family": part.get_slice(":", 0), "tier": int(part.get_slice(":", 1)) if ":" in part else 1})
 	arena.apply_theme(MapDB.get_map(RunState.map_id))
 	print("[Vlys] Harita: %s" % RunState.map_id)
+	ZombieVisual.preload_art()   # takılma önleme: zombi resimleri ilk görünüşte diskten yüklenmesin
 	player.apply_character()
 	player.refresh_stats()
 	player.rebuild_weapons()

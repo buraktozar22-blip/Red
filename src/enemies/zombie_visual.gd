@@ -26,6 +26,14 @@ static func quant_radius(r: float) -> float:
 	return pow(1.06, roundf(log(r) / log(1.06)))
 
 
+## Oyun başında tüm zombi/boss resimlerini belleğe al (ilk kez görünen türün diskten yüklenmesi takılma yapıyordu)
+static func preload_art() -> void:
+	if not PropArt.ENABLED:
+		return
+	for e: Array in ART.values():
+		PropArt.asset("zombies/" + String(e[0]))
+
+
 static func bake_scale(r: float) -> float:
 	return clampf(64.0 / maxf(r, 1.0), 1.0, BAKE)
 const PREMULT := preload("res://src/core/premult_material.tres")
@@ -91,7 +99,10 @@ func refresh() -> void:
 	# Performans: boy %6'lık kademelere yuvarlanır, aradaki fark sprite ölçeğiyle verilir. Eskiden her 0,1 px
 	# boy farkı ayrı atlas hücresiydi; sonsuz modda atlas sürekli dolup yeniden çiziliyordu (takılma).
 	var rq := quant_radius(radius)
-	var key := "z|%d|%s|%d|%.1f|%d" % [species, main_color.to_html(), roundi(rq * 10.0), outline_width, int(DrawUtil.shading)]
+	# Çizilmiş zombi resmi rengi kullanmaz: renk anahtardan çıkar (eskiden aynı resmin her renk tonu ayrı hücreydi,
+	# atlas dalga ortasında dolup tüm zombiler yeniden çiziliyordu = takılma)
+	var col_key := "art" if PropArt.ENABLED and ART.has(species) else main_color.to_html()
+	var key := "z|%d|%s|%d|%.1f|%d" % [species, col_key, roundi(rq * 10.0), outline_width, int(DrawUtil.shading)]
 	var bs := bake_scale(rq)
 	var half := Vector2(rq * 2.2 + 8.0, rq * 2.7 + 8.0) * bs   # çizilmiş zombiler uzun: kafa kesilmesin
 	_cells.clear()

@@ -36,6 +36,7 @@ static func start_run() -> void:
 	RunState.map_id = &"city"
 	RunState.add_weapon("pistol", 1)
 	RunState.tutorial = true
+	mark_done()   # bir kez gösterilir: yarıda duraklatıp çıkınca bir sonraki OYNA'da baştan başlamasın (Ayarlar > Eğitim ile tekrar)
 	SceneRouter.go_to(GameConst.SCENE_GAME)
 
 

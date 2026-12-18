@@ -139,3 +139,6 @@
   dünya satırında tehlike 5'e kırpılır (Supabase kuralı 0-5, Tehlike 6-8 skorları reddediliyordu). 41 eşya ikonu: tools/weapon_art/item_icons.js
   -> `node tools/weapon_art/gen_items.js` -> assets/ui/icons/items/<id>.png (ItemIcon, PropArt.ENABLED'a bağlı). Eğitim run'ının ilk mağazasında
   birleştirme + satma dersi (src/ui/tutorial/tutorial_merge.gd, hediye kopya + hediye silah; test: --tut-merge --weapons=pistol:1).
+- Kasma düzeltmesi (2026-12-18): çizilmiş zombiler rengi kullanmadığı için atlas anahtarında renk yok ("art") -> atlas dalga
+  ortasında dolup yeniden kurulmuyor; ZombieVisual.preload_art() resimleri oyun başında yükler. Eğitim start_run'da "görüldü"
+  sayılır (yarıda çıkınca tekrar başlamasın; Ayarlar > Eğitim ile tekrar).
