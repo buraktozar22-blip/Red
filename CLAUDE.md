@@ -3,9 +3,9 @@
 ## Deneme linki — HER ZAMAN
 - Kullanıcı her aşamadan / her değişiklikten sonra oyunu deneyebileceği linki ister. Bunu asla unutma.
 - Her push'tan sonra `.github/workflows/web-build.yml` çalışır, oyunu Web'e export edip `gh-pages` dalına yayınlar.
-- Push sonrası Actions çalışmasının başarılı bittiğini kontrol et (`gh api repos/glorks111/vlys/actions/runs?per_page=1`),
+- Push sonrası Actions çalışmasının başarılı bittiğini kontrol et (`gh api repos/buraktozar22-blip/Red/actions/runs?per_page=1`),
   başarısızsa logdaki hatayı düzelt, sonra yanıtının sonunda linki ver:
-  **https://glorks111.github.io/vlys/**  (APK: https://glorks111.github.io/vlys/redhorde.apk)
+  **https://buraktozar22-blip.github.io/Red/**  (APK: https://buraktozar22-blip.github.io/Red/redhorde.apk)
 - Web export tek iş parçacıklı (thread_support=false) yapılır; GitHub Pages COOP/COEP başlığı vermediği için gerekli.
 
 ## Proje
@@ -17,7 +17,8 @@
 - Godot 4.5+, GDScript, Android hedefli 2D arena roguelite. Mimari için README.md'ye bak.
 - Kullanıcı Türkçe konuşuyor; yanıtlar Türkçe.
 - Aşama aşama ilerlenir; her aşamanın sonunda kullanıcının onayı beklenir.
-- Depo: glorks111/vlys (eski buraktozar5/Vlys hesabı GitHub tarafından kapatıldı; kod buraya taşındı).
+- Depo: buraktozar22-blip/Red (2026-12-18 taşındı; önceki buraktozar5/Vlys ve glorks111/vlys hesapları GitHub tarafından askıya alındı).
+  Deneme linki ve APK yeni adreste. APK test imza anahtarı yeni Actions önbelleğinde yeniden üretildi (eski APK kaldırılıp yenisi kurulmalı).
 - Geliştirme dalı: oturumun verdiği dal (web-build gh-pages dışındaki her dalda çalışır).
 - Denge botu (balance.yml) yalnızca elle başlatılır; her push'ta çalıştırma.
 

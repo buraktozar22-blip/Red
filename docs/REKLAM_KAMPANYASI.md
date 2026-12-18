@@ -7,7 +7,7 @@ binlerce uygulamada, YouTube'da, Google Play'de ve Arama'da gösterir.
 ## Hazır reklam malzemeleri
 | Malzeme | Nerede | Ne işe yarar |
 |---|---|---|
-| **Oynanabilir reklam** (HTML5, ~30 sn mini oyun) | Deneme: https://glorks111.github.io/vlys/playable/ · Google Ads dosyası: https://glorks111.github.io/vlys/redhorde_playable_google.zip · Diğer ağlar (MRAID): https://glorks111.github.io/vlys/redhorde_playable_mraid.html | Reklamda oyun oynanır: sürükle, zombileri vur, güç seç, dev zombi; sonda "ŞİMDİ OYNA" → Play Store |
+| **Oynanabilir reklam** (HTML5, ~30 sn mini oyun) | Deneme: https://buraktozar22-blip.github.io/Red/playable/ · Google Ads dosyası: https://buraktozar22-blip.github.io/Red/redhorde_playable_google.zip · Diğer ağlar (MRAID): https://buraktozar22-blip.github.io/Red/redhorde_playable_mraid.html | Reklamda oyun oynanır: sürükle, zombileri vur, güç seç, dev zombi; sonda "ŞİMDİ OYNA" → Play Store |
 | **Video reklamlar** (TR + EN) | Claude'un gönderdiği dosyalar: `Redhorde_Ad_TR_15s_9x16/16x9/1x1.mp4`, `..._30s_...`, aynıları `EN` | 15 sn (kısa, en çok gösterilen) ve 30 sn; dikey 9:16, yatay 16:9, kare 1:1 |
 
 Oynanabilir reklam kaynak kodu: `marketing/playable/index.html`; paketleme: `tools/build_playable.py` (CI her push'ta yapar).

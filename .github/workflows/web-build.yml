@@ -1,7 +1,7 @@
 name: Web derlemesi (deneme linki)
 
 # Her push'ta oyunu Godot ile Web'e export eder ve gh-pages dalına yayınlar.
-# Deneme linki: https://glorks111.github.io/vlys/
+# Deneme linki: https://buraktozar22-blip.github.io/Red/
 on:
   push:
     branches-ignore: [gh-pages]
