@@ -92,7 +92,7 @@
 - Kullanıcı edinme reklamları (docs/REKLAM_KAMPANYASI.md): oynanabilir reklam marketing/playable/index.html (tek dosya HTML5,
   CI -> /playable/, redhorde_playable_google.zip (ExitApi), redhorde_playable_mraid.html; tools/build_playable.py),
   video reklamlar TR/EN 15/30 sn 9:16-16:9-1:1 (scratchpad vid/ad.py + adplan.py; repoda değil, kullanıcıya dosya olarak verildi).
-- Kullanıcı APK test reklamlarını onayladı: data/ads/admob.cfg test_mode=false (GERÇEK reklamlar).
+- data/ads/admob.cfg test_mode=true (TEST reklamları): kullanıcının henüz AdMob/Play hesabı YOK (2026-12-18). Hesap açılınca kendi kimlikleri + test_mode=false.
 - Bitti: Tehlike 1-8 (6 Mutasyon: mor auralı mutant zombi; 7 Kuşatma: iki yönden sürü + hızlı boss; 8 Son Gün: iyileşme -%35 +
   zehirli gölet; src/data_types/danger/*_mod.gd). Tüm kademeler yeniden ayarlandı + güç dengesi rampası (WaveConfig.danger_scaled:
   1. dalgada etkinin %55'i, 8. dalgada tamamı). Test: --danger=8. Ana menü sol altta her zaman REKLAMLARI KALDIR butonu

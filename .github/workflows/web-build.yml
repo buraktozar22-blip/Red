@@ -104,6 +104,8 @@ jobs:
           unzip -q -o ~/admob/android.zip -d addons/admob/android/bin
           printf 'const VERSION := "%s"\n' "$ADMOB" > addons/admob/ios/bin/package.gd   # iOS ikilileri indirilmesin
           APP_ID=$(sed -n 's/^app_id="\(.*\)"/\1/p' data/ads/admob.cfg)
+          # test_mode=true: Google'ın resmi test uygulama kimliği (kullanıcının AdMob hesabı yokken de test reklamı dolar)
+          if grep -q '^test_mode=true' data/ads/admob.cfg; then APP_ID="ca-app-pub-3940256099942544~3347511713"; fi
           echo "AdMob uygulama kimliği: $APP_ID"
           # Google Play satın alma eklentisi (resmi, MIT): "Reklamları Kaldır" (src/ads/play_billing.gd)
           BILL=3.3.0
